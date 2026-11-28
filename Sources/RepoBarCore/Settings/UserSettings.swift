@@ -245,11 +245,37 @@ public struct RepoListSettings: Equatable, Codable {
     public var showForks = false
     public var showArchived = false
     public var menuSortKey: RepositorySortKey = .activity
+    public var menuRepoSelection: MenuRepoSelection = .all
     public var pinnedRepositories: [String] = [] // owner/name
     public var hiddenRepositories: [String] = [] // owner/name
     public var ownerFilter: [String] = [] // owner names to include (empty = show all)
 
     public init() {}
+
+    enum CodingKeys: String, CodingKey {
+        case displayLimit
+        case showForks
+        case showArchived
+        case menuSortKey
+        case menuRepoSelection
+        case pinnedRepositories
+        case hiddenRepositories
+        case ownerFilter
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        self.displayLimit = try container.decodeIfPresent(Int.self, forKey: .displayLimit) ?? 6
+        self.showForks = try container.decodeIfPresent(Bool.self, forKey: .showForks) ?? false
+        self.showArchived = try container.decodeIfPresent(Bool.self, forKey: .showArchived) ?? false
+        self.menuSortKey = try container.decodeIfPresent(RepositorySortKey.self, forKey: .menuSortKey) ?? .activity
+        // An unknown filter (for example after a downgrade) falls back to All instead of failing the whole settings decode.
+        let storedMenuRepoSelection = try container.decodeIfPresent(String.self, forKey: .menuRepoSelection)
+        self.menuRepoSelection = storedMenuRepoSelection.flatMap(MenuRepoSelection.init(rawValue:)) ?? .all
+        self.pinnedRepositories = try container.decodeIfPresent([String].self, forKey: .pinnedRepositories) ?? []
+        self.hiddenRepositories = try container.decodeIfPresent([String].self, forKey: .hiddenRepositories) ?? []
+        self.ownerFilter = try container.decodeIfPresent([String].self, forKey: .ownerFilter) ?? []
+    }
 }
 
 public struct AppearanceSettings: Equatable, Codable {

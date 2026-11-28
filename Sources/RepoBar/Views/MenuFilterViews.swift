@@ -15,18 +15,12 @@ struct MenuRepoFiltersView: View {
 
     private var filterSelection: Binding<MenuRepoSelection> {
         Binding(
-            get: {
-                if self.session.account.isLoggedIn {
-                    return self.session.menuRepoSelection
-                }
-                return .local
-            },
+            get: { self.session.effectiveMenuRepoSelection },
             set: { newValue in
-                if self.session.account.isLoggedIn {
-                    self.session.menuRepoSelection = newValue
-                } else {
-                    self.session.menuRepoSelection = .local
-                }
+                // Only Local is offered while signed out; keep the saved filter for the next sign-in.
+                guard self.session.account.isLoggedIn else { return }
+
+                self.session.menuRepoSelection = newValue
             }
         )
     }
