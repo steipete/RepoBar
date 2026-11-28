@@ -12,6 +12,7 @@ enum SettingsKey: String, CaseIterable {
     case showForks = "show-forks"
     case showArchived = "show-archived"
     case menuSort = "menu-sort"
+    case menuFilter = "menu-filter"
     case showContributionHeader = "show-contribution-header"
     case showRateLimitMeter = "show-rate-limit-meter"
     case showActionsMenu = "show-actions-menu"
@@ -56,6 +57,8 @@ enum SettingsKey: String, CaseIterable {
             self = .showArchived
         case "menu-sort", "sort":
             self = .menuSort
+        case "menu-filter", "filter":
+            self = .menuFilter
         case "show-contribution-header", "contribution-header":
             self = .showContributionHeader
         case "show-rate-limit-meter", "rate-limit-meter", "menu-bar-rate-limit-meter":
@@ -147,6 +150,13 @@ func applySetting(_ key: SettingsKey, value: String, settings: inout UserSetting
 
         settings.repoList.menuSortKey = sort
         return sort.rawValue
+    case .menuFilter:
+        guard let selection = MenuRepoSelection(rawValue: value.lowercased()) else {
+            throw ValidationError("Invalid menu-filter value: \(value)")
+        }
+
+        settings.repoList.menuRepoSelection = selection
+        return selection.rawValue
     case .showContributionHeader:
         let flag = try parseBool(value)
         settings.appearance.showContributionHeader = flag
@@ -314,6 +324,7 @@ func settingsSummaryLines(settings: UserSettings) -> [String] {
         "Show forks: \(settings.repoList.showForks ? "on" : "off")",
         "Show archived: \(settings.repoList.showArchived ? "on" : "off")",
         "Menu sort: \(settings.repoList.menuSortKey.rawValue)",
+        "Menu filter: \(settings.repoList.menuRepoSelection.rawValue)",
         "Contribution header: \(settings.appearance.showContributionHeader ? "on" : "off")",
         "Rate-limit menu bar meter: \(settings.appearance.showRateLimitMeterInMenuBar ? "on" : "off")",
         "Actions menu: \(settings.menuCustomization.hiddenMainMenuItems.contains(.actionsLimits) ? "off" : "on")",

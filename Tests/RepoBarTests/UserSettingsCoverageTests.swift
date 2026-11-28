@@ -81,6 +81,57 @@ struct UserSettingsCoverageTests {
     }
 
     @Test
+    func `repository list settings decode legacy json without menu filter`() throws {
+        let legacyJSON = """
+        {
+            "displayLimit": 12,
+            "showForks": true,
+            "showArchived": false,
+            "menuSortKey": "stars",
+            "pinnedRepositories": ["steipete/RepoBar"],
+            "hiddenRepositories": ["apache/camel"],
+            "ownerFilter": []
+        }
+        """
+        let data = try #require(legacyJSON.data(using: .utf8))
+        let decoded = try JSONDecoder().decode(RepoListSettings.self, from: data)
+
+        #expect(decoded.menuRepoSelection == .all)
+        #expect(decoded.displayLimit == 12)
+        #expect(decoded.showForks)
+        #expect(decoded.menuSortKey == .stars)
+        #expect(decoded.pinnedRepositories == ["steipete/RepoBar"])
+        #expect(decoded.hiddenRepositories == ["apache/camel"])
+    }
+
+    @Test
+    func `repository list settings keep pins when the menu filter is unknown`() throws {
+        let json = """
+        {
+            "menuRepoSelection": "starred",
+            "pinnedRepositories": ["steipete/RepoBar"]
+        }
+        """
+        let data = try #require(json.data(using: .utf8))
+        let decoded = try JSONDecoder().decode(RepoListSettings.self, from: data)
+
+        #expect(decoded.menuRepoSelection == .all)
+        #expect(decoded.pinnedRepositories == ["steipete/RepoBar"])
+        #expect(decoded.displayLimit == RepoListSettings().displayLimit)
+    }
+
+    @Test(arguments: MenuRepoSelection.allCases)
+    func `repository list settings round trip menu filter`(selection: MenuRepoSelection) throws {
+        var settings = UserSettings()
+        settings.repoList.menuRepoSelection = selection
+
+        let data = try JSONEncoder().encode(settings)
+        let decoded = try JSONDecoder().decode(UserSettings.self, from: data)
+
+        #expect(decoded.repoList.menuRepoSelection == selection)
+    }
+
+    @Test
     func `menu normalization keeps rate limits above filters`() throws {
         var customization = MenuCustomization()
         customization.mainMenuOrder = [

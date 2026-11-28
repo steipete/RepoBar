@@ -136,6 +136,7 @@ Long options with values accept either `--option value` or `--option=value`, inc
 - `show-forks` (true|false)
 - `show-archived` (true|false)
 - `menu-sort` (activity|issues|prs|stars|repo|event)
+- `menu-filter` (all|pinned|local|work)
 - `show-contribution-header` (true|false)
 - `show-rate-limit-meter` (true|false)
 - `card-density` (comfortable|compact)

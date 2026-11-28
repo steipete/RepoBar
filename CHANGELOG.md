@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Remember the main menu's All, Pinned, Local, or Work filter across relaunches so pinned repositories can serve as a persistent curated list; signing out shows local repositories without resetting the saved filter, and the CLI accepts `repobar settings set menu-filter`. (#108)
 - Refresh Kingfisher, SwiftLog, Swiftdansi, ANSI tooling, and pnpm after the dependency cooldown while preserving the Swift 6.2 and Node.js 22.13 minimums.
 
 ## 0.10.5 - 2026-11-15

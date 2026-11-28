@@ -85,6 +85,33 @@ struct SettingsCommandTests {
     }
 
     @Test
+    func `settings set supports menu filter and alias`() throws {
+        var settings = UserSettings()
+
+        #expect(SettingsKey(argument: "menu-filter") == .menuFilter)
+        #expect(SettingsKey(argument: "filter") == .menuFilter)
+        #expect(settingsSummaryLines(settings: settings).contains("Menu filter: all"))
+
+        #expect(try applySetting(.menuFilter, value: "Pinned", settings: &settings) == "pinned")
+        #expect(settings.repoList.menuRepoSelection == .pinned)
+        #expect(settingsSummaryLines(settings: settings).contains("Menu filter: pinned"))
+
+        #expect(try applySetting(.menuFilter, value: "work", settings: &settings) == "work")
+        #expect(settings.repoList.menuRepoSelection == .work)
+    }
+
+    @Test
+    func `menu filter setting rejects unknown values`() {
+        var settings = UserSettings()
+        settings.repoList.menuRepoSelection = .local
+
+        #expect(throws: ValidationError.self) {
+            _ = try applySetting(.menuFilter, value: "starred", settings: &settings)
+        }
+        #expect(settings.repoList.menuRepoSelection == .local)
+    }
+
+    @Test
     func `color scheme setting rejects unknown values`() {
         var settings = UserSettings()
 
