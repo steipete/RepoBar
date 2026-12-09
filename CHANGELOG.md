@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Add separately authenticated HTTPS Responses-compatible AI summary endpoints, with endpoint-bound keys and no redirect or OpenAI-key fallback. Thanks @yashiels. (#157, #159)
+
 - Update cross-spawn to 7.1.2 in the CLI tooling lockfile to fix Windows command and argument injection advisories.
 - Refresh Apollo, GRDB, and Kingfisher within their existing major versions while preserving Swift 6.2 and macOS 15 support.
 - Refresh Kingfisher, SwiftLog, Swiftdansi, ANSI tooling, and pnpm after the dependency cooldown while preserving the Swift 6.2 and Node.js 22.13 minimums.

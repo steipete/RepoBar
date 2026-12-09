@@ -14,6 +14,7 @@ final class AppState {
     let accountManager: AccountManager
     let refreshScheduler = RefreshScheduler()
     let settingsStore: SettingsStore
+    let aiSummaryKeyStore: OpenAIAPIKeyStore
     let gitHubPullRequestNotificationRunner = GitHubPullRequestNotificationRunner()
     let gitHubReleaseNotificationRunner = GitHubReleaseNotificationRunner()
     let localRepoManager = LocalRepoManager()
@@ -43,6 +44,7 @@ final class AppState {
 
     init(
         settingsStore: SettingsStore = SettingsStore(),
+        aiSummaryKeyStore: OpenAIAPIKeyStore = OpenAIAPIKeyStore(),
         accountManager: AccountManager? = nil,
         auth: OAuthCoordinator = OAuthCoordinator(),
         patAuth: PATAuthenticator = PATAuthenticator()
@@ -53,6 +55,7 @@ final class AppState {
         self.auth = auth
         self.patAuth = patAuth
         self.settingsStore = settingsStore
+        self.aiSummaryKeyStore = aiSummaryKeyStore
         self.accountManager = accountManager ?? AccountManager()
         self.session.settings = self.settingsStore.load()
         self.reloadRateLimitCacheSummary()
@@ -249,16 +252,31 @@ final class AppState {
         self.settingsStore.save(self.session.settings)
     }
 
-    func openAIAPIKeySource() -> OpenAIAPIKeySource {
-        OpenAIAPIKeyStore().resolve().source
+    func aiSummaryAPIKeySource(for settings: AISummarySettings) -> OpenAIAPIKeySource {
+        guard let endpoint = try? AISummaryEndpoint.resolve(settings) else {
+            return settings.provider == .openAI ? self.aiSummaryKeyStore.resolve().source : .missing
+        }
+
+        return self.aiSummaryKeyStore.resolve(for: endpoint).source
     }
 
-    func saveOpenAIAPIKey(_ key: String) throws {
-        try OpenAIAPIKeyStore().save(key)
+    func saveAISummaryAPIKey(_ key: String, for settings: AISummarySettings) throws {
+        switch settings.provider {
+        case .openAI:
+            try self.aiSummaryKeyStore.save(key)
+        case .openAICompatible:
+            let baseURL = try AISummaryEndpoint.validatedBaseURL(settings.compatibleBaseURL)
+            try self.aiSummaryKeyStore.saveCompatibleKey(key, for: baseURL)
+        }
     }
 
-    func clearOpenAIAPIKey() {
-        OpenAIAPIKeyStore().clearStoredKey()
+    func clearAISummaryAPIKey(for provider: AISummaryProvider) {
+        switch provider {
+        case .openAI:
+            self.aiSummaryKeyStore.clearStoredKey()
+        case .openAICompatible:
+            self.aiSummaryKeyStore.clearCompatibleKey()
+        }
     }
 }
 
