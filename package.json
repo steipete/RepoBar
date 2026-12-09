@@ -1,6 +1,6 @@
 {
   "name": "repobar",
-  "version": "0.10.5",
+  "version": "0.11.0",
   "private": true,
   "packageManager": "pnpm@11.28.13",
   "engines": {

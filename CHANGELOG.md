@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.11.0 - 2026-12-09
+
+**Highlights:** Use separately authenticated Responses-compatible endpoints for AI summaries, and fix command and argument injection advisories in CLI tooling.
+
 - Add separately authenticated HTTPS Responses-compatible AI summary endpoints, with endpoint-bound keys and no redirect or OpenAI-key fallback. Thanks @yashiels. (#157, #159)
 
 - Update cross-spawn to 7.1.2 in the CLI tooling lockfile to fix Windows command and argument injection advisories.
