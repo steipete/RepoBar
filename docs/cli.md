@@ -151,4 +151,16 @@ Long options with values accept either `--option value` or `--option=value`, inc
 - `local-preferred-terminal` (string)
 - `local-ghostty-mode` (tab|new-window)
 - `local-show-dirty-files` (true|false)
+- `ai-summaries` (true|false)
+- `ai-summary-model` (gpt-5.5|gpt-5.4|gpt-5.4-mini; used with the `openai` provider)
+- `ai-summary-provider` (openai|openai-compatible)
+- `ai-summary-base-url` (HTTPS URL of a Responses-compatible server; for example `https://gateway.example/v1`)
+- `ai-summary-compatible-model` (model id sent to the `openai-compatible` provider)
 - `launch-at-login` (true|false)
+
+
+### Responses-compatible summaries
+
+Choose `ai-summary-provider openai-compatible`, set an HTTPS base URL (for example `https://gateway.example/v1`) and a nonempty `ai-summary-compatible-model`, then save that provider's key in Settings → Advanced → AI Summaries. The server must implement `POST {base}/responses`; Chat Completions-only servers are not supported. URLs containing credentials, queries or fragments are rejected, including HTTP loopback URLs. Redirects are refused.
+
+Compatible credentials use their own Keychain entry, bound to the normalized base URL. Changing the base URL requires saving a key for that destination. RepoBar never substitutes an OpenAI key or falls back to OpenAI when compatible settings are invalid. Compatible requests omit the OpenAI-only reasoning option. The original OpenAI model list and credentials keep their existing behavior.
