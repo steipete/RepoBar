@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Update Kingfisher to 8.17.1 for corrected macOS image-memory accounting and progressive-image delivery; refresh the pinned Node.js setup action used by CI and release verification.
+
 ## 0.11.0 - 2026-12-09
 
 **Highlights:** Use separately authenticated Responses-compatible endpoints for AI summaries, and fix command and argument injection advisories in CLI tooling.
