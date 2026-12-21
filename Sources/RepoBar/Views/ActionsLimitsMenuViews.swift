@@ -310,7 +310,6 @@ struct ArtifactRetentionRowView: View {
 struct ActionsMinutesRowView: View {
     let minutesUsed: Int
     let minutesIncluded: Int
-    @Environment(\.menuItemHighlighted) private var isHighlighted
 
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {

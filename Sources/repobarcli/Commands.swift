@@ -1,6 +1,5 @@
 import Commander
 import Foundation
-import RepoBarCore
 
 @MainActor
 struct RepoBarRoot: ParsableCommand {

@@ -1,5 +1,4 @@
 import AppKit
-import RepoBarCore
 import SwiftUI
 
 @MainActor

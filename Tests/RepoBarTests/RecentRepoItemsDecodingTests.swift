@@ -35,7 +35,7 @@ struct RecentRepoItemsDecodingTests {
         ]
         """
 
-        let items = try GitHubClient.decodeRecentIssues(from: Data(json.utf8))
+        let items = try GitHubRecentDecoders.decodeRecentIssues(from: Data(json.utf8))
         #expect(items.count == 1)
         #expect(items.first?.number == 1)
         #expect(items.first?.authorLogin == "alice")
@@ -69,7 +69,7 @@ struct RecentRepoItemsDecodingTests {
         ]
         """
 
-        let counts = try GitHubClient.decodePullRequestIssueCommentCounts(from: Data(json.utf8))
+        let counts = try GitHubRecentDecoders.decodePullRequestIssueCommentCounts(from: Data(json.utf8))
         #expect(counts == [2: 4])
     }
 
@@ -104,7 +104,7 @@ struct RecentRepoItemsDecodingTests {
         ]
         """
 
-        let items = try GitHubClient.decodeRecentPullRequests(from: Data(json.utf8))
+        let items = try GitHubRecentDecoders.decodeRecentPullRequests(from: Data(json.utf8))
         #expect(items.count == 1)
         #expect(items.first?.number == 42)
         #expect(items.first?.state == .closed)
@@ -149,7 +149,7 @@ struct RecentRepoItemsDecodingTests {
         ]
         """
 
-        let items = try GitHubClient.decodeRecentReleases(from: Data(json.utf8))
+        let items = try GitHubRecentDecoders.decodeRecentReleases(from: Data(json.utf8))
         #expect(items.count == 1)
         #expect(items.first?.tag == "v1.2.3")
         #expect(items.first?.name == "v1.2.3")
@@ -195,7 +195,7 @@ struct RecentRepoItemsDecodingTests {
         }
         """
 
-        let items = try GitHubClient.decodeRecentWorkflowRuns(from: Data(json.utf8))
+        let items = try GitHubRecentDecoders.decodeRecentWorkflowRuns(from: Data(json.utf8))
         #expect(items.count == 2)
         #expect(items[0].name == "feat(dns): cut over fleet prod to Gateway API LB")
         #expect(items[0].workflowName == "Deploy")
