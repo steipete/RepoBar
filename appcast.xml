@@ -3,6 +3,22 @@
     <channel>
         <title>RepoBar</title>
         <item>
+            <title>0.11.1</title>
+            <pubDate>Mon, 21 Dec 2026 18:32:07 +0000</pubDate>
+            <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>0.11.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;body&gt;&lt;pre&gt;## 0.11.1 - 2026-12-21
+
+**Highlights:** Sparkle security fixes prevent release notes from opening links without a click and restrict update paths for sandboxed apps. RepoBar also accounts for image cache memory more accurately on macOS.
+
+- Update Sparkle to 2.11.0 and Commander to 0.3.1, and refresh pnpm and tsx for the developer tools.
+- Update Kingfisher to 8.17.1 for corrected macOS image-memory accounting and progressive-image delivery; refresh the pinned Node.js setup action used by CI and release verification.
+&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <enclosure url="https://github.com/steipete/RepoBar/releases/download/v0.11.1/RepoBar-0.11.1.zip" length="26415689" type="application/octet-stream" sparkle:edSignature="+8qWhqZEtop/qYbNO84Zw0+zMVGjfWQXwAJ0Ud2i/9edFJ+Cp9/4uTRpe306NVjLwMBwUSYbprRb3E+INMNfBA==" />
+        </item>
+        <item>
             <title>0.11.0</title>
             <pubDate>Wed, 09 Dec 2026 19:17:20 +0000</pubDate>
             <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
