@@ -2,8 +2,11 @@
 
 ## Unreleased
 
-- Update Sparkle to 2.11.0 and Commander to 0.3.1, and refresh pnpm and tsx for the developer tools.
+## 0.11.1 - 2026-12-21
 
+**Highlights:** Sparkle security fixes prevent release notes from opening links without a click and restrict update paths for sandboxed apps. RepoBar also accounts for image cache memory more accurately on macOS.
+
+- Update Sparkle to 2.11.0 and Commander to 0.3.1, and refresh pnpm and tsx for the developer tools.
 - Update Kingfisher to 8.17.1 for corrected macOS image-memory accounting and progressive-image delivery; refresh the pinned Node.js setup action used by CI and release verification.
 
 ## 0.11.0 - 2026-12-09
