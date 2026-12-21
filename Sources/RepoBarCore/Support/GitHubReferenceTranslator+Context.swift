@@ -133,10 +133,6 @@ extension GitHubReferenceTranslator {
         )
     }
 
-    static func bareIssueSeriesQueries(in tokens: [String], minimumBareDigits: Int) -> [GitHubReferenceQuery] {
-        self.bareIssueSeriesMatches(in: tokens, minimumBareDigits: minimumBareDigits).map(\.query)
-    }
-
     static func bareIssueSeriesMatches(
         in tokens: [String],
         minimumBareDigits: Int,

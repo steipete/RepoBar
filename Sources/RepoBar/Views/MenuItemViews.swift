@@ -221,12 +221,6 @@ struct MenuStatBadge: View {
         self.systemImage = systemImage
     }
 
-    init(label: String?, valueText: String, systemImage: String? = nil) {
-        self.label = label
-        self.valueText = valueText
-        self.systemImage = systemImage
-    }
-
     var body: some View {
         HStack(spacing: 4) {
             if let systemImage {

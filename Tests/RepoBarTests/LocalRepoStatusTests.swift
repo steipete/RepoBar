@@ -4,6 +4,33 @@ import Testing
 
 struct LocalRepoStatusTests {
     @Test
+    func `mixed porcelain counts include changes beyond the file preview`() {
+        let output = """
+         M README.md
+        R  old.swift -> new.swift
+        ?? notes
+        A  notes
+        AD removed
+        UU conflict
+        !! ignored
+        """
+        let status = GitWorkingTreeStatus(output, fileLimit: 2)
+        #expect(!status.isClean)
+        #expect(status.counts == LocalDirtyCounts(added: 1, modified: 3, deleted: 1))
+        #expect(status.files == ["README.md", "new.swift"])
+        #expect(GitWorkingTreeStatus(output, fileLimit: 0).counts == status.counts)
+    }
+
+    @Test
+    func `unrecognized git status cannot make a checkout safe to sync`() {
+        let unknown = GitWorkingTreeStatus("X", fileLimit: 2)
+        #expect(!unknown.isClean)
+        #expect(unknown.counts == nil)
+        #expect(unknown.files.isEmpty)
+        #expect(GitWorkingTreeStatus("\n", fileLimit: 0).isClean)
+    }
+
+    @Test
     func `sync detail formats counts`() {
         let status = LocalRepoStatus(
             path: URL(fileURLWithPath: "/tmp"),

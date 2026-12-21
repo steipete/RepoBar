@@ -113,10 +113,6 @@ final class StatusBarMenuManager: NSObject, NSMenuDelegate {
         self.auditStatusItems("tearDownStatusItems")
     }
 
-    var isAttached: Bool {
-        self.statusItem != nil
-    }
-
     func ensureStatusItems() {
         if self.statusItem == nil {
             let item = self.statusBar.statusItem(withLength: NSStatusItem.variableLength)
@@ -157,10 +153,6 @@ final class StatusBarMenuManager: NSObject, NSMenuDelegate {
     }
 
     // MARK: - Menu actions
-
-    @objc func refreshNow() {
-        self.appState.requestRefresh(cancelInFlight: true)
-    }
 
     @objc func openPreferences() {
         SettingsOpener.shared.open()
@@ -280,10 +272,6 @@ final class StatusBarMenuManager: NSObject, NSMenuDelegate {
 
     @objc func clearIssueLabelFilters() {
         self.recentListCoordinator.clearIssueLabelFilters()
-    }
-
-    func registerLocalBranchMenu(_ menu: NSMenu, repoPath: URL, fullName: String, localStatus: LocalRepoStatus) {
-        self.localGitMenuCoordinator.registerLocalBranchMenu(menu, repoPath: repoPath, fullName: fullName, localStatus: localStatus)
     }
 
     func registerCombinedBranchMenu(_ menu: NSMenu, repoPath: URL, fullName: String, localStatus: LocalRepoStatus) {
@@ -428,10 +416,6 @@ final class StatusBarMenuManager: NSObject, NSMenuDelegate {
 
         func gitHubReferenceStatusItemForTesting() -> NSStatusItem? {
             self.gitHubReferenceStatusCoordinator.statusItem
-        }
-
-        func gitHubReferenceMenuForTesting() -> NSMenu? {
-            self.gitHubReferenceStatusCoordinator.menu
         }
 
         func populateGitHubReferenceMenuForTesting(_ menu: NSMenu, matches: [GitHubReferenceMatch]) {

@@ -16,10 +16,6 @@ enum SettingsTab: Hashable {
 
     static let defaultWidth: CGFloat = 540
     static let repositoriesWidth: CGFloat = 980
-    /// Legacy default height retained for callers that still ask for "the" window height.
-    /// Prefer `preferredHeight` per tab and `SettingsWindowSizing.clampedContentSize` to keep
-    /// the window inside the screen's visible frame.
-    static let windowHeight: CGFloat = 770
     /// Absolute minimum content size the Settings window should ever shrink to, regardless of tab.
     static let minimumContentSize = NSSize(width: 420, height: 360)
 

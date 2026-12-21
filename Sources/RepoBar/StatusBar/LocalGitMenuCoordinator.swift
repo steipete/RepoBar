@@ -30,23 +30,12 @@ final class LocalGitMenuCoordinator {
         self.actionHandler = actionHandler
     }
 
-    func registerLocalBranchMenu(_ menu: NSMenu, repoPath: URL, fullName: String, localStatus: LocalRepoStatus) {
-        self.localBranchMenus[ObjectIdentifier(menu)] = LocalGitMenuEntry(
-            menu: menu,
-            repoPath: repoPath,
-            fullName: fullName,
-            localStatus: localStatus,
-            includesRemoteBranches: false
-        )
-    }
-
     func registerCombinedBranchMenu(_ menu: NSMenu, repoPath: URL, fullName: String, localStatus: LocalRepoStatus) {
         self.localBranchMenus[ObjectIdentifier(menu)] = LocalGitMenuEntry(
             menu: menu,
             repoPath: repoPath,
             fullName: fullName,
-            localStatus: localStatus,
-            includesRemoteBranches: true
+            localStatus: localStatus
         )
     }
 
@@ -55,8 +44,7 @@ final class LocalGitMenuCoordinator {
             menu: menu,
             repoPath: repoPath,
             fullName: fullName,
-            localStatus: nil,
-            includesRemoteBranches: false
+            localStatus: nil
         )
     }
 
@@ -69,13 +57,7 @@ final class LocalGitMenuCoordinator {
         if let entry = self.localBranchMenus[ObjectIdentifier(menu)] {
             self.menuBuilder.refreshMenuViewHeights(in: menu)
             Task { @MainActor [weak self] in
-                guard let self else { return }
-
-                if entry.includesRemoteBranches {
-                    await self.refreshCombinedBranchMenu(menu: menu, entry: entry)
-                } else {
-                    await self.refreshLocalBranchMenu(menu: menu, entry: entry)
-                }
+                await self?.refreshCombinedBranchMenu(menu: menu, entry: entry)
             }
             return true
         }
@@ -187,64 +169,6 @@ final class LocalGitMenuCoordinator {
             notifyOnSuccess: false,
             action: .createWorktree(repoURL, worktreeURL, branchName)
         )
-    }
-
-    private func refreshLocalBranchMenu(menu: NSMenu, entry: LocalGitMenuEntry) async {
-        let repoPath = entry.repoPath
-        let fullName = entry.fullName
-        let result = await self.loadLocalBranchSnapshot(repoPath: repoPath)
-
-        menu.removeAllItems()
-        self.addLocalBranchMenuHeader(menu: menu, repoPath: repoPath)
-        switch result {
-        case let .success(snapshot):
-            if snapshot.branches.isEmpty, snapshot.isDetachedHead == false {
-                menu.addItem(self.menuBuilder.infoItem("No branches"))
-                self.menuBuilder.refreshMenuViewHeights(in: menu)
-                menu.update()
-                return
-            }
-            if snapshot.isDetachedHead {
-                let model = LocalRefMenuRowViewModel(
-                    kind: .branch,
-                    title: "Detached HEAD",
-                    detail: nil,
-                    isCurrent: true,
-                    isDetached: true,
-                    upstream: nil,
-                    aheadCount: nil,
-                    behindCount: nil,
-                    lastCommitDate: snapshot.detachedCommitDate,
-                    lastCommitAuthor: snapshot.detachedCommitAuthor,
-                    dirtySummary: entry.localStatus?.dirtyCounts?.summary
-                )
-                menu.addItem(self.makeLocalBranchMenuItem(model, repoPath: repoPath, fullName: fullName, isCurrent: true))
-            }
-            for branch in snapshot.branches {
-                let dirtySummary = branch.isCurrent ? entry.localStatus?.dirtyCounts?.summary : nil
-                let model = LocalRefMenuRowViewModel(
-                    kind: .branch,
-                    title: branch.name,
-                    detail: nil,
-                    isCurrent: branch.isCurrent,
-                    isDetached: false,
-                    upstream: branch.upstream,
-                    aheadCount: branch.aheadCount,
-                    behindCount: branch.behindCount,
-                    lastCommitDate: branch.lastCommitDate,
-                    lastCommitAuthor: branch.lastCommitAuthor,
-                    dirtySummary: dirtySummary
-                )
-                menu.addItem(self.makeLocalBranchMenuItem(model, repoPath: repoPath, fullName: fullName, isCurrent: branch.isCurrent))
-            }
-            self.menuBuilder.refreshMenuViewHeights(in: menu)
-            menu.update()
-        case let .failure(error):
-            menu.addItem(self.menuBuilder.infoItem("Failed to load branches"))
-            self.presentAlert(title: "Branch list failed", message: error.userFacingMessage)
-            self.menuBuilder.refreshMenuViewHeights(in: menu)
-            menu.update()
-        }
     }
 
     private func refreshCombinedBranchMenu(menu: NSMenu, entry: LocalGitMenuEntry) async {
@@ -685,7 +609,6 @@ private struct LocalGitMenuEntry {
     let repoPath: URL
     let fullName: String
     let localStatus: LocalRepoStatus?
-    let includesRemoteBranches: Bool
 }
 
 private struct BranchesRemoteState {

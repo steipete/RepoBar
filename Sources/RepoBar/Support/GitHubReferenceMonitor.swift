@@ -57,10 +57,6 @@ final class GitHubReferenceMonitor {
         Task { await self.onReferences(queries, text) }
     }
 
-    static func query(from rawText: String, minimumBareDigits: Int = AppLimits.GitHubReferenceMonitor.minimumBareDigits) -> GitHubReferenceQuery? {
-        GitHubReferenceTranslator.query(from: rawText, minimumBareDigits: minimumBareDigits)
-    }
-
     static func queries(from rawText: String, minimumBareDigits: Int = AppLimits.GitHubReferenceMonitor.minimumBareDigits) -> [GitHubReferenceQuery] {
         GitHubReferenceTranslator.queries(from: rawText, minimumBareDigits: minimumBareDigits)
     }
