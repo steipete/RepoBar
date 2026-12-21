@@ -57,14 +57,7 @@ Click a local branch in **Branches** to switch the checkout, or a row in **Workt
 
 Manual Sync, Rebase, and Reset first fetch the upstream state. If fetching fails, the action stops and displays Git's error; it does not rebase, reset, or push using stale remote-tracking refs.
 
-Only attempt sync when:
-- repo is **clean** (no local changes),
-- not detached HEAD,
-- behind remote,
-- pull is **fast-forward only** (`git pull --ff-only`).
-
-“Synced” means:
-- pull succeeded **and** `rev-parse HEAD` changed.
+Auto-sync skips detached checkouts, dirty working trees, and repositories where Git could not read the working-tree status. It runs `git pull --ff-only` on eligible checkouts and reports a sync only when the pull succeeds and HEAD changes. A clean checkout can already be up to date.
 
 ## Refresh & Caching
 
@@ -88,9 +81,7 @@ If bookmark is missing/stale: show “0 repos” until user re-chooses the folde
 
 ## CLI Debugging
 
-Use the CLI to validate discovery without launching the app:
-- `repobar local --root ~/Projects --depth 4`
-- `repobar local --root ~/Projects --depth 4 --sync`
+Use `repobar local --root ~/Projects --depth 4` to inspect discovery without launching the app. Add `--sync` only when you want to pull eligible checkouts.
 
 ## Reference Context
 

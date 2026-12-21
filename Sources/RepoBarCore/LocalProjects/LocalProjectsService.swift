@@ -92,7 +92,7 @@
             concurrencyLimit: Int = LocalProjectsConstants.defaultSnapshotConcurrencyLimit,
             fetchTargets: Set<URL> = []
         ) async -> LocalProjectsSnapshot {
-            let git = GitRunner()
+            let git = LocalGitRunner(background: true)
 
             guard repoRoots.isEmpty == false else {
                 return LocalProjectsSnapshot(discoveredRepoCount: 0, statuses: [], syncedStatuses: [], fetchedPaths: [])
@@ -120,19 +120,17 @@
                 let didFetch: Bool
             }
 
-            func loadStatus(at repoURL: URL) -> LocalRepoStatus? {
-                let branch = currentBranch(at: repoURL, git: git)
-                let statusOutput = statusOutput(at: repoURL, git: git)
-                let isClean = statusOutput?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? false
-                let dirtyCounts = statusOutput.flatMap(parseDirtyCounts(from:))
-                let dirtyFiles = statusOutput.map { parseDirtyFiles(from: $0, limit: LocalProjectsConstants.dirtyFileLimit) } ?? []
-                let (ahead, behind) = aheadBehind(at: repoURL, git: git)
+            func loadStatus(at repoURL: URL) -> LocalRepoStatus {
+                let branch = git.currentBranch(at: repoURL)
+                let workingTree = git.status(at: repoURL, fileLimit: LocalProjectsConstants.dirtyFileLimit)
+                let isClean = workingTree?.isClean ?? false
+                let (ahead, behind) = git.aheadBehind(at: repoURL)
                 let syncState = LocalSyncState.resolve(isClean: isClean, ahead: ahead, behind: behind)
                 let remote = remoteInfo(at: repoURL, git: git)
                 let repoName = remote?.name ?? repoURL.lastPathComponent
                 let fullName = remote?.fullName
                 let worktreeName = worktreeName(at: repoURL)
-                let upstreamBranch = upstreamBranch(at: repoURL, git: git)
+                let upstreamBranch = git.upstreamBranch(at: repoURL)
                 return LocalRepoStatus(
                     path: repoURL,
                     name: repoName,
@@ -142,8 +140,8 @@
                     aheadCount: ahead,
                     behindCount: behind,
                     syncState: syncState,
-                    dirtyCounts: dirtyCounts,
-                    dirtyFiles: dirtyFiles,
+                    dirtyCounts: workingTree?.counts,
+                    dirtyFiles: workingTree?.files ?? [],
                     worktreeName: worktreeName,
                     upstreamBranch: upstreamBranch
                 )
@@ -166,10 +164,10 @@
             processed.reserveCapacity(limitedRepos.count)
 
             for chunk in chunks {
-                await withTaskGroup(of: Processed?.self) { group in
+                await withTaskGroup(of: Processed.self) { group in
                     for repoURL in chunk {
                         group.addTask {
-                            guard var status = loadStatus(at: repoURL) else { return nil }
+                            var status = loadStatus(at: repoURL)
 
                             var didSync = false
                             var didSyncAttempt = false
@@ -177,7 +175,7 @@
                             if fetchTargets.contains(repoURL) {
                                 didFetch = fetchPrune(at: repoURL)
                                 if didFetch {
-                                    status = loadStatus(at: repoURL) ?? status
+                                    status = loadStatus(at: repoURL)
                                 }
                             }
                             if autoSyncEnabled, status.isClean, status.branch != "detached" {
@@ -187,7 +185,7 @@
                                     let after = headSHA(at: repoURL)
                                     if let before, let after, before != after {
                                         didSync = true
-                                        status = loadStatus(at: repoURL) ?? status
+                                        status = loadStatus(at: repoURL)
                                     }
                                 }
                             }
@@ -196,9 +194,7 @@
                     }
 
                     for await item in group {
-                        if let item {
-                            processed.append(item)
-                        }
+                        processed.append(item)
                     }
                 }
             }
@@ -281,45 +277,6 @@
         }
     }
 
-    private struct GitRunner {
-        let timeout: TimeInterval = LocalProjectsConstants.gitCommandTimeout
-
-        func run(_ arguments: [String], in directory: URL) throws -> String {
-            let result: GitProcessOutput
-            do {
-                result = try GitProcessRunner.run(
-                    arguments,
-                    in: directory,
-                    environment: self.environment(),
-                    timeout: self.timeout
-                )
-            } catch let error as GitProcessRunnerError {
-                guard case .timedOut = error else { throw error }
-
-                throw GitRunnerError.timedOut(arguments: arguments, timeout: self.timeout)
-            } catch {
-                throw error
-            }
-
-            if result.terminationStatus != 0 {
-                throw GitRunnerError.commandFailed(output: result.stdout, error: result.stderr)
-            }
-            return result.stdout
-        }
-
-        private func environment() -> [String: String] {
-            var environment = ProcessInfo.processInfo.environment
-            environment["GIT_TERMINAL_PROMPT"] = "0"
-            environment["GIT_OPTIONAL_LOCKS"] = "0"
-            return environment
-        }
-    }
-
-    private enum GitRunnerError: Error {
-        case commandFailed(output: String, error: String)
-        case timedOut(arguments: [String], timeout: TimeInterval)
-    }
-
     private struct GitRemote {
         let host: String
         let owner: String
@@ -369,125 +326,12 @@
         }
     }
 
-    private func currentBranch(at repoURL: URL, git: GitRunner) -> String {
-        guard let raw = try? git.run(["rev-parse", "--abbrev-ref", "HEAD"], in: repoURL) else {
-            return "unknown"
-        }
-
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed == "HEAD" ? "detached" : trimmed
-    }
-
-    private func statusOutput(at repoURL: URL, git: GitRunner) -> String? {
-        try? git.run(["status", "--porcelain"], in: repoURL)
-    }
-
-    private func parseDirtyCounts(from output: String) -> LocalDirtyCounts? {
-        var added: Set<String> = []
-        var modified: Set<String> = []
-        var deleted: Set<String> = []
-
-        for rawLine in output.split(whereSeparator: \.isNewline) {
-            let line = String(rawLine)
-            guard line.count >= 3 else { continue }
-
-            let status = String(line.prefix(2))
-            var path = String(line.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines)
-            if let arrowRange = path.range(of: " -> ") {
-                path = String(path[arrowRange.upperBound...])
-            }
-            guard path.isEmpty == false else { continue }
-
-            if status == "??" {
-                added.insert(path)
-                continue
-            }
-
-            if status.contains("D") {
-                deleted.insert(path)
-                continue
-            }
-
-            if status.contains("A") {
-                added.insert(path)
-                continue
-            }
-
-            if status.contains("M") || status.contains("R") || status.contains("C") || status.contains("T") || status.contains("U") {
-                modified.insert(path)
-            }
-        }
-
-        if added.isEmpty, modified.isEmpty, deleted.isEmpty {
-            return nil
-        }
-        return LocalDirtyCounts(added: added.count, modified: modified.count, deleted: deleted.count)
-    }
-
-    private func parseDirtyFiles(from output: String, limit: Int) -> [String] {
-        guard limit > 0 else { return [] }
-
-        var files: [String] = []
-        files.reserveCapacity(limit)
-
-        for rawLine in output.split(whereSeparator: \.isNewline) {
-            guard files.count < limit else { break }
-
-            let line = String(rawLine)
-            guard line.count >= 3 else { continue }
-
-            let status = String(line.prefix(2))
-            var path = String(line.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines)
-            if let arrowRange = path.range(of: " -> ") {
-                path = String(path[arrowRange.upperBound...])
-            }
-            guard path.isEmpty == false else { continue }
-
-            let isDirtyStatus = status == "??"
-                || status.contains("M")
-                || status.contains("A")
-                || status.contains("D")
-                || status.contains("R")
-                || status.contains("C")
-                || status.contains("T")
-                || status.contains("U")
-            if isDirtyStatus {
-                files.append(path)
-            }
-        }
-
-        return files
-    }
-
-    private func aheadBehind(at repoURL: URL, git: GitRunner) -> (ahead: Int?, behind: Int?) {
-        guard let output = try? git.run(["rev-list", "--left-right", "--count", "@{u}...HEAD"], in: repoURL) else {
-            return (nil, nil)
-        }
-
-        let parts = output.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
-        guard parts.count >= 2,
-              let behind = Int(parts[0]),
-              let ahead = Int(parts[1])
-        else { return (nil, nil) }
-
-        return (ahead, behind)
-    }
-
-    private func remoteInfo(at repoURL: URL, git: GitRunner) -> GitRemote? {
+    private func remoteInfo(at repoURL: URL, git: LocalGitRunner) -> GitRemote? {
         guard let raw = try? git.run(["remote", "get-url", "origin"], in: repoURL) else {
             return nil
         }
 
         return GitRemote.parse(raw.trimmingCharacters(in: .whitespacesAndNewlines))
-    }
-
-    private func upstreamBranch(at repoURL: URL, git: GitRunner) -> String? {
-        guard let raw = try? git.run(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], in: repoURL) else {
-            return nil
-        }
-
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
     }
 
     private func worktreeName(at repoURL: URL) -> String? {

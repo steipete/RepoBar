@@ -1,5 +1,4 @@
 import AppKit
-import RepoBarCore
 
 extension StatusBarMenuBuilder {
     func makeRepoSubmenu(for repo: RepositoryDisplayModel, isPinned: Bool) -> NSMenu {

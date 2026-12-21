@@ -125,26 +125,6 @@ final class AccountManager {
         }
     }
 
-    // MARK: - Account-scoped login helpers
-
-    /// Persists OAuth tokens for `account` under its account-scoped keys.
-    func storeOAuthTokens(_ tokens: OAuthTokens, for account: Account) throws {
-        try self.tokenStore.save(tokens: tokens, accountID: account.id)
-    }
-
-    /// Persists OAuth client credentials for `account`.
-    func storeClientCredentials(
-        _ credentials: OAuthClientCredentials,
-        for account: Account
-    ) throws {
-        try self.tokenStore.save(clientCredentials: credentials, accountID: account.id)
-    }
-
-    /// Persists a PAT for `account`.
-    func storePAT(_ pat: String, for account: Account) throws {
-        try self.tokenStore.savePAT(pat, accountID: account.id)
-    }
-
     // MARK: - Token refresh
 
     /// Refreshes the OAuth token for `accountID` if needed.

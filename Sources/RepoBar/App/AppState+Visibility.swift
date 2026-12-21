@@ -104,15 +104,6 @@ extension AppState {
         await self.refresh()
     }
 
-    func unhide(_ fullName: String) async {
-        let normalized = self.normalizedFullName(fullName)
-        self.session.settings.repoList.hiddenRepositories.removeAll {
-            self.normalizedFullName($0) == normalized
-        }
-        self.settingsStore.save(self.session.settings)
-        await self.refresh()
-    }
-
     /// Sets a repository's visibility in one place, keeping pinned/hidden arrays consistent.
     func setVisibility(for fullName: String, to visibility: RepoVisibility) async {
         // Always trim first to avoid storing whitespace variants.

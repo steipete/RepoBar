@@ -3,6 +3,18 @@ import Commander
 import Testing
 
 struct CLIParsingTests {
+    @Test(arguments: ["releases", "ci", "discussions", "tags", "branches", "contributors"])
+    @MainActor
+    func `recent list options`(name: String) throws {
+        let program = Program(descriptors: [RepoBarRoot.descriptor()])
+        let args = CLIArgumentNormalizer.normalize(["repobar", name, "sample/repo", "--limit", "3", "--json"])
+        let invocation = try program.resolve(arguments: args)
+        let command = try #require(RepoBarCLI.makeCommand(from: invocation) as? any RecentListCommand)
+        #expect(try command.repository().fullName == "sample/repo")
+        #expect(command.limit == 3)
+        #expect(command.output.jsonOutput)
+    }
+
     @Test
     func `parse repo name splits owner and name`() throws {
         let result = try parseRepoName("steipete/RepoBar")

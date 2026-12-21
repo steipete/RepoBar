@@ -3,22 +3,13 @@ import Foundation
 import RepoBarCore
 
 @MainActor
-struct ReleasesCommand: CommanderRunnableCommand {
-    nonisolated static let commandName = "releases"
+protocol RecentListCommand: CommanderRunnableCommand {
+    var limit: Int { get set }
+    var output: OutputOptions { get set }
+    var repoName: String? { get set }
+}
 
-    @Option(name: .customLong("limit"), help: "Max releases to fetch (default: 20)")
-    var limit: Int = 20
-
-    @OptionGroup
-    var output: OutputOptions
-
-    @Argument
-    private var repoName: String?
-
-    static var commandDescription: CommandDescription {
-        CommandDescription(commandName: commandName, abstract: "List recent releases")
-    }
-
+extension RecentListCommand {
     mutating func bind(_ values: ParsedValues) throws {
         self.limit = try values.decodeOption("limit") ?? 20
         self.output.bind(values)
@@ -28,12 +19,33 @@ struct ReleasesCommand: CommanderRunnableCommand {
         self.repoName = values.positional.first
     }
 
-    mutating func run() async throws {
+    func repository() throws -> RepoIdentifier {
         if self.limit <= 0 {
             throw ValidationError("--limit must be greater than 0")
         }
-        let repo = try requireRepoIdentifier(self.repoName)
+        return try requireRepoIdentifier(self.repoName)
+    }
+}
 
+@MainActor
+struct ReleasesCommand: RecentListCommand {
+    nonisolated static let commandName = "releases"
+
+    @Option(name: .customLong("limit"), help: "Max releases to fetch (default: 20)")
+    var limit: Int = 20
+
+    @OptionGroup
+    var output: OutputOptions
+
+    @Argument
+    var repoName: String?
+
+    static var commandDescription: CommandDescription {
+        CommandDescription(commandName: commandName, abstract: "List recent releases")
+    }
+
+    func run() async throws {
+        let repo = try self.repository()
         let context = try await makeAuthenticatedClient()
         let releases = try await context.client.recentReleases(owner: repo.owner, name: repo.name, limit: self.limit)
 
@@ -57,7 +69,7 @@ struct ReleasesCommand: CommanderRunnableCommand {
 }
 
 @MainActor
-struct CICommand: CommanderRunnableCommand {
+struct CICommand: RecentListCommand {
     nonisolated static let commandName = "ci"
 
     @Option(name: .customLong("limit"), help: "Max workflow runs to fetch (default: 20)")
@@ -67,27 +79,14 @@ struct CICommand: CommanderRunnableCommand {
     var output: OutputOptions
 
     @Argument
-    private var repoName: String?
+    var repoName: String?
 
     static var commandDescription: CommandDescription {
         CommandDescription(commandName: commandName, abstract: "List recent workflow runs")
     }
 
-    mutating func bind(_ values: ParsedValues) throws {
-        self.limit = try values.decodeOption("limit") ?? 20
-        self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository can be specified")
-        }
-        self.repoName = values.positional.first
-    }
-
-    mutating func run() async throws {
-        if self.limit <= 0 {
-            throw ValidationError("--limit must be greater than 0")
-        }
-        let repo = try requireRepoIdentifier(self.repoName)
-
+    func run() async throws {
+        let repo = try self.repository()
         let context = try await makeAuthenticatedClient()
         let runs = try await context.client.recentWorkflowRuns(owner: repo.owner, name: repo.name, limit: self.limit)
 
@@ -111,7 +110,7 @@ struct CICommand: CommanderRunnableCommand {
 }
 
 @MainActor
-struct DiscussionsCommand: CommanderRunnableCommand {
+struct DiscussionsCommand: RecentListCommand {
     nonisolated static let commandName = "discussions"
 
     @Option(name: .customLong("limit"), help: "Max discussions to fetch (default: 20)")
@@ -121,27 +120,14 @@ struct DiscussionsCommand: CommanderRunnableCommand {
     var output: OutputOptions
 
     @Argument
-    private var repoName: String?
+    var repoName: String?
 
     static var commandDescription: CommandDescription {
         CommandDescription(commandName: commandName, abstract: "List recent discussions")
     }
 
-    mutating func bind(_ values: ParsedValues) throws {
-        self.limit = try values.decodeOption("limit") ?? 20
-        self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository can be specified")
-        }
-        self.repoName = values.positional.first
-    }
-
-    mutating func run() async throws {
-        if self.limit <= 0 {
-            throw ValidationError("--limit must be greater than 0")
-        }
-        let repo = try requireRepoIdentifier(self.repoName)
-
+    func run() async throws {
+        let repo = try self.repository()
         let context = try await makeAuthenticatedClient()
         let discussions = try await context.client.recentDiscussions(owner: repo.owner, name: repo.name, limit: self.limit)
 
@@ -165,7 +151,7 @@ struct DiscussionsCommand: CommanderRunnableCommand {
 }
 
 @MainActor
-struct TagsCommand: CommanderRunnableCommand {
+struct TagsCommand: RecentListCommand {
     nonisolated static let commandName = "tags"
 
     @Option(name: .customLong("limit"), help: "Max tags to fetch (default: 20)")
@@ -175,27 +161,14 @@ struct TagsCommand: CommanderRunnableCommand {
     var output: OutputOptions
 
     @Argument
-    private var repoName: String?
+    var repoName: String?
 
     static var commandDescription: CommandDescription {
         CommandDescription(commandName: commandName, abstract: "List recent tags")
     }
 
-    mutating func bind(_ values: ParsedValues) throws {
-        self.limit = try values.decodeOption("limit") ?? 20
-        self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository can be specified")
-        }
-        self.repoName = values.positional.first
-    }
-
-    mutating func run() async throws {
-        if self.limit <= 0 {
-            throw ValidationError("--limit must be greater than 0")
-        }
-        let repo = try requireRepoIdentifier(self.repoName)
-
+    func run() async throws {
+        let repo = try self.repository()
         let context = try await makeAuthenticatedClient()
         let tags = try await context.client.recentTags(owner: repo.owner, name: repo.name, limit: self.limit)
 
@@ -219,7 +192,7 @@ struct TagsCommand: CommanderRunnableCommand {
 }
 
 @MainActor
-struct BranchesCommand: CommanderRunnableCommand {
+struct BranchesCommand: RecentListCommand {
     nonisolated static let commandName = "branches"
 
     @Option(name: .customLong("limit"), help: "Max branches to fetch (default: 20)")
@@ -229,27 +202,14 @@ struct BranchesCommand: CommanderRunnableCommand {
     var output: OutputOptions
 
     @Argument
-    private var repoName: String?
+    var repoName: String?
 
     static var commandDescription: CommandDescription {
         CommandDescription(commandName: commandName, abstract: "List recent branches")
     }
 
-    mutating func bind(_ values: ParsedValues) throws {
-        self.limit = try values.decodeOption("limit") ?? 20
-        self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository can be specified")
-        }
-        self.repoName = values.positional.first
-    }
-
-    mutating func run() async throws {
-        if self.limit <= 0 {
-            throw ValidationError("--limit must be greater than 0")
-        }
-        let repo = try requireRepoIdentifier(self.repoName)
-
+    func run() async throws {
+        let repo = try self.repository()
         let context = try await makeAuthenticatedClient()
         let branches = try await context.client.recentBranches(owner: repo.owner, name: repo.name, limit: self.limit)
 
@@ -273,7 +233,7 @@ struct BranchesCommand: CommanderRunnableCommand {
 }
 
 @MainActor
-struct ContributorsCommand: CommanderRunnableCommand {
+struct ContributorsCommand: RecentListCommand {
     nonisolated static let commandName = "contributors"
 
     @Option(name: .customLong("limit"), help: "Max contributors to fetch (default: 20)")
@@ -283,27 +243,14 @@ struct ContributorsCommand: CommanderRunnableCommand {
     var output: OutputOptions
 
     @Argument
-    private var repoName: String?
+    var repoName: String?
 
     static var commandDescription: CommandDescription {
         CommandDescription(commandName: commandName, abstract: "List top contributors")
     }
 
-    mutating func bind(_ values: ParsedValues) throws {
-        self.limit = try values.decodeOption("limit") ?? 20
-        self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository can be specified")
-        }
-        self.repoName = values.positional.first
-    }
-
-    mutating func run() async throws {
-        if self.limit <= 0 {
-            throw ValidationError("--limit must be greater than 0")
-        }
-        let repo = try requireRepoIdentifier(self.repoName)
-
+    func run() async throws {
+        let repo = try self.repository()
         let context = try await makeAuthenticatedClient()
         let contributors = try await context.client.topContributors(owner: repo.owner, name: repo.name, limit: self.limit)
 

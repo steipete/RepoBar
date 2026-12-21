@@ -69,15 +69,4 @@ enum HeatmapLayout {
             Array(padded[index ..< min(index + self.rows, padded.count)])
         }
     }
-
-    static func contentWidth(columns: Int, cellSide: CGFloat) -> CGFloat {
-        let totalSpacingX = CGFloat(max(columns - 1, 0)) * self.spacing
-        return CGFloat(max(columns, 0)) * cellSide + totalSpacingX
-    }
-
-    static func centeredInset(available: CGFloat, content: CGFloat) -> CGFloat {
-        guard available > content else { return 0 }
-
-        return floor((available - content) / 2)
-    }
 }

@@ -142,7 +142,6 @@ struct RateLimitStatusRowView: View {
 struct MenuInfoTextRowView: View {
     let text: String
     let lineLimit: Int
-    private let iconColumnWidth: CGFloat = 18
     private let iconSpacing: CGFloat = 8
 
     var body: some View {

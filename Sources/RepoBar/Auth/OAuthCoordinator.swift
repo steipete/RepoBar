@@ -89,10 +89,4 @@ final class OAuthCoordinator {
         }
         return refreshed
     }
-
-    // MARK: - Installation token
-
-    // Installation flow removed: this app now uses user OAuth only.
-
-    // PEM resolution removed; GitHub App installation tokens are not used.
 }

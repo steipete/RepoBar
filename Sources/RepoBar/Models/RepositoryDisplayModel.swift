@@ -124,8 +124,4 @@ struct RepositoryDisplayModel: Identifiable, Equatable {
         self.latestActivityAge = nil
         self.stats = []
     }
-
-    var isLocalOnly: Bool {
-        self.source.owner.isEmpty && self.id.hasPrefix("local:")
-    }
 }

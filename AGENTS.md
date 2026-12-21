@@ -15,7 +15,7 @@
 
 ## Build, Test, and Development Commands
 - Use pnpm scripts from repo root (the package.json pnpm pin, Swift 6.2, Xcode 26): `pnpm install` once for script deps.
-- `pnpm check` → swiftformat + swiftlint + swift test (use before PRs).
+- `pnpm check` → SwiftFormat, SwiftLint, Swift tests, and developer tooling tests. Use the tool versions pinned in `.github/workflows/ci.yml` to avoid unrelated formatting changes.
 - `pnpm check:coverage` → coverage run (isolated build dir under `.build/coverage`).
 - `pnpm test` → `Scripts/test.sh` (SwiftPM `--cache-path ~/Library/Caches/RepoBar/swiftpm`); add `--filter` for focused runs.
 - `pnpm build` → `swift build` (debug).

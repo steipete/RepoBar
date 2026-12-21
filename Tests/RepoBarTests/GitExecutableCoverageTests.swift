@@ -11,8 +11,9 @@ struct GitExecutableCoverageTests {
 
     @Test
     func `locator exposes sandbox state`() {
-        _ = GitExecutableLocator.isSandboxed
-        #expect(true)
+        let info = LocalProjectsService.gitExecutableInfo()
+        #expect(info.path == GitExecutableLocator.shared.url.path)
+        #expect(info.isSandboxed == GitExecutableLocator.isSandboxed)
     }
 
     @Test
@@ -36,6 +37,7 @@ struct GitExecutableCoverageTests {
         let dir = URL(fileURLWithPath: NSTemporaryDirectory(), isDirectory: true)
             .appendingPathComponent("GitExecutableCoverageTests.\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
         let scriptURL = dir.appendingPathComponent("fakegit")
 
         let script = """
