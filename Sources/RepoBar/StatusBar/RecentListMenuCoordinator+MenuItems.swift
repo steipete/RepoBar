@@ -409,13 +409,6 @@ extension RecentListMenuCoordinator {
         parts.append(title)
         return parts.joined(separator: "\n")
     }
-
-    func ownerAndName(from fullName: String) -> (String, String)? {
-        let parts = fullName.split(separator: "/", maxSplits: 1)
-        guard parts.count == 2 else { return nil }
-
-        return (String(parts[0]), String(parts[1]))
-    }
 }
 
 final class RecentListMenuEntry {
