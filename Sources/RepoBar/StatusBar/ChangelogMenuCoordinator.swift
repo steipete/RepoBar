@@ -167,7 +167,7 @@ final class ChangelogMenuCoordinator {
         guard case .loggedIn = self.appState.session.account else {
             return ChangelogFetchResult(result: .signedOut, parsed: nil)
         }
-        guard let (owner, name) = self.ownerAndName(from: fullName) else {
+        guard let (owner, name) = RepositoryName.split(fullName) else {
             return ChangelogFetchResult(result: .failure("Invalid repository"), parsed: nil)
         }
 
@@ -262,13 +262,6 @@ final class ChangelogMenuCoordinator {
             truncated = true
         }
         return (result.trimmingCharacters(in: CharacterSet.whitespacesAndNewlines), truncated)
-    }
-
-    private func ownerAndName(from fullName: String) -> (String, String)? {
-        let parts = fullName.split(separator: "/", maxSplits: 1)
-        guard parts.count == 2 else { return nil }
-
-        return (String(parts[0]), String(parts[1]))
     }
 
     private static let changelogCandidates: [String] = [

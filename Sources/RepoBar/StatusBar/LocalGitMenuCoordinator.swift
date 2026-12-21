@@ -190,7 +190,7 @@ final class LocalGitMenuCoordinator {
             )
             return
         }
-        guard let (owner, name) = self.ownerAndName(from: fullName) else {
+        guard let (owner, name) = RepositoryName.split(fullName) else {
             self.populateCombinedBranchMenu(
                 menu: menu,
                 entry: entry,
@@ -466,13 +466,6 @@ final class LocalGitMenuCoordinator {
         await Task.detached { () -> Result<LocalGitBranchSnapshot, Error> in
             Result { try LocalGitService().branchDetails(at: repoPath) }
         }.value
-    }
-
-    private func ownerAndName(from fullName: String) -> (String, String)? {
-        let parts = fullName.split(separator: "/", maxSplits: 1)
-        guard parts.count == 2 else { return nil }
-
-        return (String(parts[0]), String(parts[1]))
     }
 
     private func remoteBranches(from items: RecentMenuItems?) -> [RepoBranchSummary]? {

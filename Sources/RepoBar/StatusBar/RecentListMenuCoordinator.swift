@@ -95,7 +95,7 @@ final class RecentListMenuCoordinator {
     }
 
     func prefetchRecentList(fullName: String, kind: RepoRecentMenuKind) {
-        guard let (owner, name) = self.ownerAndName(from: fullName) else { return }
+        guard let (owner, name) = RepositoryName.split(fullName) else { return }
 
         let now = Date()
         guard let descriptor = self.menuService.descriptor(for: kind) else { return }
@@ -135,7 +135,7 @@ final class RecentListMenuCoordinator {
             menu.update()
             return
         }
-        guard let (owner, name) = self.ownerAndName(from: context.fullName) else {
+        guard let (owner, name) = RepositoryName.split(context.fullName) else {
             let header = RecentMenuHeader(
                 title: "Open on GitHub",
                 action: #selector(StatusBarMenuManager.openRepo(_:)),

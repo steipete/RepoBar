@@ -1,4 +1,3 @@
-import Algorithms
 import AppKit
 import Observation
 import RepoBarCore
@@ -362,7 +361,7 @@ final class IssueNavigatorModel {
 
     private func loadAISummaries(for matches: [GitHubReferenceMatch], settings: AISummarySettings, generation: UUID) async {
         let summarizer = PullRequestAISummarizer()
-        for chunk in matches.chunks(ofCount: AppLimits.IssueNavigator.aiSummaryConcurrencyLimit) {
+        for chunk in matches.repoBarBatches(of: AppLimits.IssueNavigator.aiSummaryConcurrencyLimit) {
             guard self.isCurrentSearch(generation),
                   self.appState.session.settings.aiSummaries == settings,
                   settings.enabled
