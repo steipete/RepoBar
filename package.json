@@ -2,7 +2,7 @@
   "name": "repobar",
   "version": "0.11.0",
   "private": true,
-  "packageManager": "pnpm@11.28.13",
+  "packageManager": "pnpm@11.29.1",
   "engines": {
     "node": ">=22.13.0"
   },
@@ -33,7 +33,7 @@
     "commander": "^15.1.0",
     "dotenv-cli": "^11.1.0",
     "ora": "^10.0.0",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "zod": "^4.6.7"
   }
 }
