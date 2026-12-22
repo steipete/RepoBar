@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Remember the main menu’s All, Pinned, Local, or Work filter across launches. Set it with `repobar settings set menu-filter`. Signing out shows Local and keeps your saved choice. Thanks @officialasishkumar. (#170, #108)
+
 ## 0.11.1 - 2026-12-21
 
 **Highlights:** Sparkle security fixes prevent release notes from opening links without a click and restrict update paths for sandboxed apps. RepoBar also accounts for image cache memory more accurately on macOS.

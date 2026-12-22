@@ -1,12 +1,13 @@
-import RepoBarCore
+import Foundation
 
-enum MenuRepoSelection: String, CaseIterable, Hashable {
+/// Repository filter shown above the main menu's repository list; saved in `RepoListSettings`.
+public enum MenuRepoSelection: String, CaseIterable, Codable, Hashable, Sendable {
     case all
     case pinned
     case local
     case work
 
-    var label: String {
+    public var label: String {
         switch self {
         case .all: "All"
         case .pinned: "Pinned"
@@ -15,7 +16,7 @@ enum MenuRepoSelection: String, CaseIterable, Hashable {
         }
     }
 
-    var onlyWith: RepositoryOnlyWith {
+    public var onlyWith: RepositoryOnlyWith {
         switch self {
         case .all, .pinned, .local:
             .none
@@ -24,11 +25,11 @@ enum MenuRepoSelection: String, CaseIterable, Hashable {
         }
     }
 
-    var isPinnedScope: Bool {
+    public var isPinnedScope: Bool {
         self == .pinned
     }
 
-    var isLocalScope: Bool {
+    public var isLocalScope: Bool {
         self == .local
     }
 }

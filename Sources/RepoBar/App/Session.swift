@@ -28,7 +28,6 @@ final class Session {
     var globalCommitEvents: [RepoCommitSummary] = []
     var globalCommitError: String?
     var heatmapRange: HeatmapRange = HeatmapFilter.range(span: .twelveMonths, now: Date(), alignToWeek: true)
-    var menuRepoSelection: MenuRepoSelection = .all
     var recentIssueScope: RecentIssueScope = .all
     var recentIssueLabelSelection: Set<String> = []
     var recentPullRequestScope: RecentPullRequestScope = .all
@@ -42,9 +41,15 @@ final class Session {
     var actionsOrgSnapshots: [ActionsOrgSnapshot] = []
     var actionsPlanTier: GitHubPlanTier = .free
 
+    /// The user's main-menu filter, persisted with the repository list settings.
+    var menuRepoSelection: MenuRepoSelection {
+        get { self.settings.repoList.menuRepoSelection }
+        set { self.settings.repoList.menuRepoSelection = newValue }
+    }
+
     var effectiveMenuRepoSelection: MenuRepoSelection {
-        // Keep local repos reachable without overwriting the saved choice.
-        self.account.isCredentialsUnavailable ? .local : self.menuRepoSelection
+        // GitHub filters need a signed-in account; keep local repos reachable without overwriting the saved choice.
+        self.account.isLoggedIn ? self.menuRepoSelection : .local
     }
 
     var rateLimitDisplayState: RateLimitDisplayState {

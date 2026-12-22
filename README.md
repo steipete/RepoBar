@@ -31,7 +31,7 @@ That is the complete setup for GitHub.com. Local checkout status and archive-bac
 
 ## Repository dashboard
 
-The main menu shows issue and pull request pressure, stars, forks, recent activity, CI state, releases, and contribution heatmaps. Filters narrow the list to pinned repositories, local checkouts, or repositories with active work.
+The main menu shows issue and pull request pressure, stars, forks, recent activity, CI state, releases, and contribution heatmaps. Filters narrow the list to pinned repositories, local checkouts, or repositories with active work. RepoBar remembers the selected filter across relaunches, so pinning the repositories you care about and choosing **Pinned** keeps the menu to that list. The CLI also accepts `repobar settings set menu-filter all|pinned|local|work`, which takes effect on the next app launch.
 
 Choose **Light**, **Dark**, or **System Default** under **Preferences → General → Display → Appearance**. RepoBar applies the choice to its menus and windows; System Default follows macOS. The CLI also accepts `repobar settings set color-scheme light|dark|system`, which takes effect on the next app launch.
 

@@ -93,6 +93,59 @@ struct AppStateSettingsTests {
         #expect(restarted.accountManager.activeAccountID == account.id)
         #expect(restarted.session.settings.resolvedActiveAccount()?.id == account.id)
     }
+
+    @Test
+    func `menu filter is saved and restored after restart`() throws {
+        let fixture = try CredentialFixture()
+        defer { fixture.cleanUp() }
+        let appState = fixture.makeApp()
+        #expect(appState.session.menuRepoSelection == .all)
+
+        appState.session.menuRepoSelection = .pinned
+        appState.persistSettings()
+
+        #expect(fixture.settings.load().repoList.menuRepoSelection == .pinned)
+        let restarted = fixture.makeApp()
+        #expect(restarted.session.menuRepoSelection == .pinned)
+    }
+
+    @Test
+    func `unrelated app saves preserve a CLI menu filter until the user changes it`() throws {
+        let fixture = try CredentialFixture()
+        defer { fixture.cleanUp() }
+        let app = fixture.makeApp()
+        var fromCLI = fixture.settings.load()
+        fromCLI.repoList.menuRepoSelection = .pinned
+        fixture.settings.save(fromCLI)
+
+        app.updateSetting(\.repoList.showForks, to: true)
+        #expect(app.session.menuRepoSelection == .all)
+        #expect(fixture.makeApp().session.menuRepoSelection == .pinned)
+        #expect(fixture.settings.load().repoList.showForks)
+
+        app.session.menuRepoSelection = .work
+        app.persistSettings()
+        #expect(fixture.settings.load().repoList.menuRepoSelection == .work)
+    }
+
+    @Test
+    func `signed-out refresh shows local repositories without replacing the saved menu filter`() async throws {
+        let fixture = try CredentialFixture()
+        defer { fixture.cleanUp() }
+        var saved = fixture.settings.load()
+        saved.repoList.menuRepoSelection = .pinned
+        fixture.settings.save(saved)
+        let appState = fixture.makeApp()
+        await appState.bootstrapAccounts()
+
+        await appState.refresh()
+        appState.persistSettings()
+
+        #expect(appState.session.account == .loggedOut)
+        #expect(appState.session.effectiveMenuRepoSelection == .local)
+        #expect(appState.session.menuRepoSelection == .pinned)
+        #expect(fixture.settings.load().repoList.menuRepoSelection == .pinned)
+    }
 }
 
 @MainActor

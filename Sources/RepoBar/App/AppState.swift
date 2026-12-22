@@ -14,6 +14,7 @@ final class AppState {
     let accountManager: AccountManager
     let refreshScheduler = RefreshScheduler()
     let settingsStore: SettingsStore
+    @ObservationIgnored private var lastAppMenuFilter: MenuRepoSelection = .all
     let aiSummaryKeyStore: OpenAIAPIKeyStore
     let gitHubPullRequestNotificationRunner = GitHubPullRequestNotificationRunner()
     let gitHubReleaseNotificationRunner = GitHubReleaseNotificationRunner()
@@ -58,6 +59,7 @@ final class AppState {
         self.aiSummaryKeyStore = aiSummaryKeyStore
         self.accountManager = accountManager ?? AccountManager()
         self.session.settings = self.settingsStore.load()
+        self.lastAppMenuFilter = self.session.menuRepoSelection
         self.reloadRateLimitCacheSummary()
         RepoBarLogging.bootstrapIfNeeded()
         RepoBarLogging.configure(
@@ -73,7 +75,7 @@ final class AppState {
                 ?? (storedPAT != nil ? .pat : .oauth)
             if self.session.settings.authMethod != inferredAuthMethod {
                 self.session.settings.authMethod = inferredAuthMethod
-                self.settingsStore.save(self.session.settings)
+                self.persistSettings()
             }
         } catch {
             // An unreadable store says nothing about the saved authentication method.
@@ -249,7 +251,13 @@ final class AppState {
     }
 
     func persistSettings() {
-        self.settingsStore.save(self.session.settings)
+        var settings = self.session.settings
+        // The CLI can change the next launch’s filter while this app is running.
+        if self.session.menuRepoSelection == self.lastAppMenuFilter {
+            settings.repoList.menuRepoSelection = self.settingsStore.load().repoList.menuRepoSelection
+        }
+        self.settingsStore.save(settings)
+        self.lastAppMenuFilter = self.session.menuRepoSelection
     }
 
     func aiSummaryAPIKeySource(for settings: AISummarySettings) -> OpenAIAPIKeySource {
