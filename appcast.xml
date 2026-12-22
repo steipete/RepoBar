@@ -3,6 +3,25 @@
     <channel>
         <title>RepoBar</title>
         <item>
+            <title>0.13.0</title>
+            <pubDate>Tue, 22 Dec 2026 21:54:22 +0000</pubDate>
+            <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
+            <sparkle:version>43</sparkle:version>
+            <sparkle:shortVersionString>0.13.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;body&gt;&lt;pre&gt;## 0.13.0 - 2026-12-22
+
+**Highlights:** `accounts remove` and `accounts use` now require an account. Previously, `accounts remove` could remove the active account if you omitted the name or left it blank. Run `repobar --version` to check the installed version without signing in.
+
+- Require an account identifier for `accounts use` and `accounts remove` so an omitted or blank argument cannot select the active account. Reject conflicting or blank logout targets.
+- Run `repobar --version` to check the installed version without signing in. Account commands now show their own help, and `--` keeps option-like text literal.
+- Avoid a macOS preferences warning when the app or its bundled CLI reads its own settings.
+- Update Kingfisher to 8.17.2 for reliable cancellation of retried image loads and stop modifying its SwiftPM checkout during builds.
+- Restore `pnpm codegen` using the matching Apollo CLI from SwiftPM and update the developer toolchain to pnpm 12.
+&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <enclosure url="https://github.com/steipete/RepoBar/releases/download/v0.13.0/RepoBar-0.13.0.zip" length="26444376" type="application/octet-stream" sparkle:edSignature="uIwDrHqCcVIkePWgNxF4SEbsNTmlV+Ei577hRvyp8Ho3yYhIv/qyC4cSrvAWqjoqVZrdV5JT9zaKij9gy0CKBQ==" />
+        </item>
+        <item>
             <title>0.12.0</title>
             <pubDate>Tue, 22 Dec 2026 08:28:46 +0000</pubDate>
             <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
