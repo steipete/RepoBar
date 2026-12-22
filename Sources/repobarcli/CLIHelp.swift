@@ -49,6 +49,9 @@ enum HelpTarget: String {
     case logout
     case importGHToken
     case status
+    case accountsList
+    case accountsUse
+    case accountsRemove
 
     static func from(argv: [String]) -> HelpTarget? {
         guard !argv.isEmpty else { return .root }
@@ -57,9 +60,10 @@ enum HelpTarget: String {
             return HelpTarget.from(tokens: Array(argv.dropFirst(2)))
         }
 
-        guard argv.contains("--help") || argv.contains("-h") else { return nil }
+        let options = argv.dropFirst().prefix { $0 != "--" }
+        guard options.contains("--help") || options.contains("-h") else { return nil }
 
-        let tokens = argv.dropFirst().filter { !$0.hasPrefix("-") }
+        let tokens = options.filter { !$0.hasPrefix("-") }
         return HelpTarget.from(tokens: tokens)
     }
 
@@ -167,6 +171,12 @@ enum HelpTarget: String {
             return .importGHToken
         case StatusCommand.commandName:
             return .status
+        case AccountsListCommand.commandName:
+            return .accountsList
+        case AccountsUseCommand.commandName:
+            return .accountsUse
+        case AccountsRemoveCommand.commandName:
+            return .accountsRemove
         default:
             return .root
         }
@@ -222,10 +232,13 @@ private func rootHelpText() -> String {
       repobar cache clear [--json] [--plain]
       repobar settings show [--json] [--plain]
       repobar settings set <key> <value> [--json] [--plain]
-      repobar login [--host URL] [--client-id ID] [--client-secret SECRET] [--loopback-port PORT]
-      repobar logout
-      repobar import-gh-token [--host URL]
-      repobar status [--json]
+      repobar login [--host URL] [--client-id ID] [--client-secret SECRET] [--loopback-port PORT] [--label NAME]
+      repobar logout [--account ID | --all]
+      repobar import-gh-token [--host URL] [--label NAME]
+      repobar status [--account ID] [--json]
+      repobar accounts list [--json]
+      repobar accounts use <id|user@host>
+      repobar accounts remove <id|user@host>
 
     Options:
       --limit N    Max repositories to fetch (default: all accessible)
@@ -244,6 +257,7 @@ private func rootHelpText() -> String {
       --plain      Plain table output (no links, no colors, no URLs)
       --sort KEY   Sort by activity, issues, prs, stars, repo, or event
       --no-color   Disable color output
+      --version    Show the RepoBar version and exit
       -h, --help   Show help
     """
 }
@@ -753,21 +767,23 @@ func printHelp(_ target: HelpTarget) {
         repobar login - sign in via browser OAuth
 
         Usage:
-          repobar login [--host URL] [--client-id ID] [--client-secret SECRET] [--loopback-port PORT]
+          repobar login [--host URL] [--client-id ID] [--client-secret SECRET] [--loopback-port PORT] [--label NAME]
         """
     case .logout:
         """
         repobar logout - clear stored credentials
 
         Usage:
-          repobar logout
+          repobar logout [--account ID | --all]
+
+        With no options, logs out of the active account.
         """
     case .importGHToken:
         """
         repobar import-gh-token - import token from GitHub CLI (gh)
 
         Usage:
-          repobar import-gh-token [--host URL]
+          repobar import-gh-token [--host URL] [--label NAME]
 
         Imports the authentication token from GitHub CLI (gh) into RepoBar.
         This is useful for SSO-enabled organizations where you've already
@@ -786,7 +802,28 @@ func printHelp(_ target: HelpTarget) {
         repobar status - show login state
 
         Usage:
-          repobar status [--json]
+          repobar status [--account ID] [--json]
+        """
+    case .accountsList:
+        """
+        repobar accounts list - list configured accounts and mark the active account
+
+        Usage:
+          repobar accounts list [--json]
+        """
+    case .accountsUse:
+        """
+        repobar accounts use - switch the active account
+
+        Usage:
+          repobar accounts use <id|user@host>
+        """
+    case .accountsRemove:
+        """
+        repobar accounts remove - remove an account and its stored credentials
+
+        Usage:
+          repobar accounts remove <id|user@host>
         """
     }
     print(text)

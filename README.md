@@ -68,6 +68,7 @@ The optional clipboard reference monitor recognizes GitHub URLs, issue and pull 
 RepoBar bundles a `repobar` CLI for automation and diagnostics. Install it from **Preferences → Advanced → CLI**, then use `--plain` for terminal tables or `--json` for structured output:
 
 ```sh
+repobar --version
 repobar repos --sort prs --plain
 repobar rate-limits --plain
 repobar cache status --json
@@ -86,13 +87,15 @@ The [CLI reference](docs/cli.md) covers authentication, repositories, local Git 
 
 ## Development
 
-Development requires macOS, Xcode 26 with Swift 6.2, Node.js 22.13 or newer, and pnpm 11. CI and release jobs use the Apple silicon `xcode-27` runner with its default Xcode 27 toolchain; CI uses Node.js 26 and builds both macOS and iOS targets. Release verification smoke-tests both CLI architectures, using Rosetta for Intel. The supported application versions remain macOS 15 and iOS 26.
+Development requires macOS, Xcode 26 with Swift 6.2, Node.js 22.13 or newer, and pnpm 12. CI and release jobs use the Apple silicon `xcode-27` runner with its default Xcode 27 toolchain. CI uses Node.js 26 and builds both macOS and iOS targets. Release verification smoke-tests both CLI architectures, using Rosetta for Intel. The supported application versions remain macOS 15 and iOS 26.
 
 ```sh
 pnpm install
 pnpm build
 pnpm check
 ```
+
+To refresh the optional GraphQL sources, run `pnpm codegen` with `GITHUB_TOKEN` configured for schema access. It updates the JSON and SDL snapshots in `GraphQL/` and uses the CLI bundled with the pinned Apollo Swift package to generate Swift sources. Set `GITHUB_GRAPHQL` to use a custom GraphQL endpoint or `APOLLO_BIN` to select a local CLI.
 
 The [repository guide](AGENTS.md) describes the project layout, local app workflow, and focused test commands.
 

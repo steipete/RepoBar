@@ -3,6 +3,34 @@ import Commander
 import Testing
 
 struct CLIParsingTests {
+    @Test(arguments: [[], [""], ["   "]])
+    @MainActor
+    func `account mutations require one explicit identifier`(arguments: [String]) {
+        #expect(throws: ValidationError.self) {
+            try parseCommand(AccountsUseCommand.self, arguments: ["accounts", "use"] + arguments)
+        }
+        #expect(throws: ValidationError.self) {
+            try parseCommand(AccountsRemoveCommand.self, arguments: ["accounts", "rm"] + arguments)
+        }
+    }
+
+    @Test
+    @MainActor
+    func `logout rejects ambiguous account selections`() throws {
+        _ = try parseCommand(LogoutCommand.self, arguments: ["logout"])
+        _ = try parseCommand(LogoutCommand.self, arguments: ["logout", "--all"])
+        let scoped = try parseCommand(LogoutCommand.self, arguments: ["logout", "--account", "alice@github.com"])
+        #expect(scoped.account == "alice@github.com")
+        _ = try parseCommand(AccountsUseCommand.self, arguments: ["accounts", "use", "github.com#alice"])
+        _ = try parseCommand(AccountsRemoveCommand.self, arguments: ["accounts", "remove", "alice@github.com"])
+        #expect(throws: ValidationError.self) {
+            try parseCommand(LogoutCommand.self, arguments: ["logout", "--account", "   "])
+        }
+        #expect(throws: ValidationError.self) {
+            try parseCommand(LogoutCommand.self, arguments: ["logout", "--all", "--account", "alice@github.com"])
+        }
+    }
+
     @Test(arguments: ["releases", "ci", "discussions", "tags", "branches", "contributors"])
     @MainActor
     func `recent list options`(name: String) throws {

@@ -13,17 +13,15 @@ public struct SettingsStore {
     }
 
     public static func defaultDefaults() -> UserDefaults {
-        if let bundleIdentifier = Bundle.main.bundleIdentifier {
-            if let defaults = UserDefaults(suiteName: bundleIdentifier) {
-                return defaults
-            }
-        }
-
-        return .standard
+        .standard
     }
 
     public static func mainAppDefaults() -> UserDefaults {
-        UserDefaults(suiteName: self.mainAppSuiteName) ?? .standard
+        // A CLI launched directly inside RepoBar.app already uses the app's preferences domain.
+        if Bundle.main.bundleIdentifier == self.mainAppSuiteName {
+            return .standard
+        }
+        return UserDefaults(suiteName: self.mainAppSuiteName) ?? .standard
     }
 
     public func load() -> UserSettings {

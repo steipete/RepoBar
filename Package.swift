@@ -60,8 +60,17 @@ let package = Package(
                 "RepoBarCore",
             ],
             path: "Sources/repobarcli",
+            // Native SwiftPM only relinks after metadata changes if the file is a declared input.
+            resources: [.embedInCode("../../version.env")],
             swiftSettings: [
                 .enableUpcomingFeature("StrictConcurrency"),
+            ],
+            linkerSettings: [
+                // SwiftPM 6.2's universal build backend does not generate embedInCode accessors.
+                .unsafeFlags([
+                    "-Xlinker", "-sectcreate", "-Xlinker", "__TEXT", "-Xlinker", "__rb_version",
+                    "-Xlinker", "version.env",
+                ]),
             ]),
         .testTarget(
             name: "RepoBarTests",

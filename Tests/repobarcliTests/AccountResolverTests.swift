@@ -42,6 +42,14 @@ struct AccountResolverTests {
     }
 
     @Test
+    func `empty identifier never falls back to the active account`() {
+        let settings = self.makeSettings([self.alice], active: self.alice.id)
+        #expect(throws: ValidationError.self) {
+            _ = try AccountResolver.resolve("", settings: settings)
+        }
+    }
+
+    @Test
     func `defaults to active account when input nil`() throws {
         let settings = self.makeSettings([self.alice, self.bob], active: self.bob.id)
         let resolved = try AccountResolver.resolve(nil, settings: settings)

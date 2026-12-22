@@ -25,10 +25,13 @@ REPOBAR_TOKEN_STORE=file repobar status
 
 The file store lives under `~/Library/Application Support/RepoBar/DebugAuth`. See `docs/auth-storage.md` for the exact precedence and release rules.
 
-## Help
+## Version and help
 
+- `repobar --version` prints `repobar <version>` and exits without checking login or contacting GitHub. The version is embedded at build time.
 - `repobar help`
 - `repobar <command> --help`
+
+Use `--` before literal text that looks like an option, for example `repobar reference-translate --json -- --help`.
 
 ## Output options
 
@@ -116,19 +119,21 @@ Long options with values accept either `--option value` or `--option=value`, inc
   - Flags: `--host`, `--client-id`, `--client-secret`, `--loopback-port`, `--label`.
   - On success the CLI fetches `GET /user` to identify the signed-in account, persists tokens under the account-scoped Keychain/file keys, and appends the account to `accounts`.
 - `logout`: clear stored credentials.
-  - Flags: `--account <id|user@host>` (defaults to the active account), `--all` (clear every configured account).
+  - With no flags, logs out of the active account. Choose either `--account <id|user@host>` for one account or `--all` for every configured account.
 - `status`: show login state.
   - Flags: `--account <id|user@host>` (defaults to the active account).
 - `import-gh-token`: import an SSO-enabled token from the GitHub CLI.
   - Flags: `--host`, `--label`.
 - `accounts list`: list configured accounts (active account marked with `*`).
-- `accounts use <id|user@host>`: set the active account.
-- `accounts remove <id|user@host>`: clear stored credentials and remove the account.
+- `accounts use <id|user@host>`: set the active account. An explicit identifier is required.
+- `accounts remove <id|user@host>`: clear stored credentials and remove the named account. An explicit identifier is required.
 ### Output standards
 - All list commands support: `--limit`, `--json`, `--plain`, `--no-color`.
 - List items include URLs when `--plain` is not set (link-enabled terminals).
 
 ### Settings keys
+The CLI shares the app’s preferences whether invoked through the installed symlink or directly inside `RepoBar.app`.
+
 `settings set` accepts these keys:
 
 - `refresh-interval` (1m|2m|5m|15m)
