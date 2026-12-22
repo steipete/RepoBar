@@ -2,8 +2,12 @@
 
 ## Unreleased
 
-- Run `repobar --version` to check the installed version without signing in. Account commands now show their own help, and `--` keeps option-like text literal.
+## 0.13.0 - 2026-12-22
+
+**Highlights:** `accounts remove` and `accounts use` now require an account. Previously, `accounts remove` could remove the active account if you omitted the name or left it blank. Run `repobar --version` to check the installed version without signing in.
+
 - Require an account identifier for `accounts use` and `accounts remove` so an omitted or blank argument cannot select the active account. Reject conflicting or blank logout targets.
+- Run `repobar --version` to check the installed version without signing in. Account commands now show their own help, and `--` keeps option-like text literal.
 - Avoid a macOS preferences warning when the app or its bundled CLI reads its own settings.
 - Update Kingfisher to 8.17.2 for reliable cancellation of retried image loads and stop modifying its SwiftPM checkout during builds.
 - Restore `pnpm codegen` using the matching Apollo CLI from SwiftPM and update the developer toolchain to pnpm 12.
