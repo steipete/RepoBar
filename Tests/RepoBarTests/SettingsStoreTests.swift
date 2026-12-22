@@ -4,6 +4,11 @@ import Testing
 
 struct SettingsStoreTests {
     @Test
+    func `current application uses its standard preferences domain`() {
+        #expect(SettingsStore.defaultDefaults() === UserDefaults.standard)
+    }
+
+    @Test
     func `save and load`() throws {
         let suiteName = "repobar.settings.tests.\(UUID().uuidString)"
         let defaults = try #require(UserDefaults(suiteName: suiteName))

@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
 set -euo pipefail
-ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+: "${GITHUB_TOKEN:?GITHUB_TOKEN required}"
 
-APOLLO_BIN="${APOLLO_BIN:-$ROOT/apollo-ios-cli}"
-if ! command -v "$APOLLO_BIN" >/dev/null 2>&1; then
-  if [ -x "$APOLLO_BIN" ]; then
-    :
-  else
-    echo "apollo-ios-cli not found. Build with: swift package --allow-writing-to-package-directory apollo-cli-install" >&2
-    exit 1
-  fi
+if [[ -z "${APOLLO_BIN:-}" ]]; then
+  # The pinned Apollo package includes its matching CLI release.
+  swift package resolve --force-resolved-versions
+  tools="$(mktemp -d)"
+  trap 'rm -f "$tools/apollo-ios-cli"; rmdir "$tools"' EXIT
+  tar -xzf .build/checkouts/apollo-ios/CLI/apollo-ios-cli.tar.gz -C "$tools" apollo-ios-cli
+  APOLLO_BIN="$tools/apollo-ios-cli"
 fi
 
-cd "$ROOT"
-"$APOLLO_BIN" fetch-schema --path apollo-codegen.json --header "Authorization: Bearer ${GITHUB_TOKEN:?GITHUB_TOKEN required}" --header "User-Agent: RepoBar-Codegen" ${GITHUB_GRAPHQL:+--endpoint-url "$GITHUB_GRAPHQL"}
+./Scripts/clean_schema.sh
 "$APOLLO_BIN" generate --path apollo-codegen.json

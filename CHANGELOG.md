@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Run `repobar --version` to check the installed version without signing in. Account commands now show their own help, and `--` keeps option-like text literal.
+- Require an account identifier for `accounts use` and `accounts remove` so an omitted or blank argument cannot select the active account. Reject conflicting or blank logout targets.
+- Avoid a macOS preferences warning when the app or its bundled CLI reads its own settings.
+- Update Kingfisher to 8.17.2 for reliable cancellation of retried image loads and stop modifying its SwiftPM checkout during builds.
+- Restore `pnpm codegen` using the matching Apollo CLI from SwiftPM and update the developer toolchain to pnpm 12.
+
 ## 0.12.0 - 2026-12-21
 
 **Highlights:** RepoBar remembers your menu filter across launches. Run `repobar settings set menu-filter pinned` to start with just your pinned repositories.

@@ -5,6 +5,15 @@ import RepoBarCore
 /// Shared resolver used by every `accounts` subcommand and by `--account`
 /// flags on other commands.
 enum AccountResolver {
+    static func requiredIdentifier(_ arguments: [String]) throws -> String {
+        guard arguments.count == 1, let id = arguments.first,
+              !id.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            throw ValidationError("Specify one account ID or username@host. Run `repobar accounts list` to see configured accounts.")
+        }
+
+        return id
+    }
+
     /// Returns the matching `Account` for the given input.
     ///
     /// `input` may be either a full account ID (`github.com#alice`) or a
@@ -12,7 +21,7 @@ enum AccountResolver {
     /// the active account is returned, then the only configured account as a
     /// fallback. Otherwise a `ValidationError` describes the next user step.
     static func resolve(_ input: String?, settings: UserSettings) throws -> Account {
-        if let input, input.isEmpty == false {
+        if let input {
             if let direct = settings.accounts.first(where: { $0.id == input }) {
                 return direct
             }
@@ -91,10 +100,7 @@ struct AccountsUseCommand: CommanderRunnableCommand {
     }
 
     mutating func bind(_ values: ParsedValues) throws {
-        if values.positional.count > 1 {
-            throw ValidationError("Only one account identifier can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try AccountResolver.requiredIdentifier(values.positional)
     }
 
     mutating func run() async throws {
@@ -121,10 +127,7 @@ struct AccountsRemoveCommand: CommanderRunnableCommand {
     }
 
     mutating func bind(_ values: ParsedValues) throws {
-        if values.positional.count > 1 {
-            throw ValidationError("Only one account identifier can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try AccountResolver.requiredIdentifier(values.positional)
     }
 
     mutating func run() async throws {

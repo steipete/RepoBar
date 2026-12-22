@@ -131,8 +131,13 @@ struct LogoutCommand: CommanderRunnableCommand {
     }
 
     mutating func bind(_ values: ParsedValues) throws {
-        self.account = try values.decodeOption("account")
         self.all = values.flag("all")
+        let accounts = values.optionValues("account")
+        guard values.positional.isEmpty, !self.all || accounts.isEmpty else {
+            throw ValidationError("Usage: repobar logout [--account ID | --all]")
+        }
+
+        self.account = accounts.isEmpty ? nil : try AccountResolver.requiredIdentifier(accounts)
     }
 
     mutating func run() async throws {
@@ -153,7 +158,7 @@ struct LogoutCommand: CommanderRunnableCommand {
             return
         }
 
-        if settings.accounts.isEmpty {
+        if settings.accounts.isEmpty, self.account == nil {
             TokenStore.shared.clear()
             print("Logged out.")
             return

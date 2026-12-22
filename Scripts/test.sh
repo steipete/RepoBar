@@ -7,8 +7,6 @@ cd "$ROOT_DIR"
 CACHE_PATH="${HOME}/Library/Caches/RepoBar/swiftpm"
 mkdir -p "${CACHE_PATH}"
 
-./Scripts/swiftpm_sanitize.sh
-
 echo "==> swift build --build-tests"
 swift build -q --build-tests --cache-path "${CACHE_PATH}"
 

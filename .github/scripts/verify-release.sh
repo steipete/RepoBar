@@ -34,6 +34,8 @@ done
 for architecture in arm64 x86_64; do
   arch "-$architecture" "$app/Contents/MacOS/repobarcli" --help > "$RUNNER_TEMP/cli-help-$architecture.txt"
   grep -i 'repobar' "$RUNNER_TEMP/cli-help-$architecture.txt"
+  version="$(arch "-$architecture" "$app/Contents/MacOS/repobarcli" --version)"
+  test "$version" = "repobar $MARKETING_VERSION"
 done
 python3 - "$app/Contents/Info.plist" "$MARKETING_VERSION" "$BUILD_NUMBER" <<'PY'
 import plistlib, sys

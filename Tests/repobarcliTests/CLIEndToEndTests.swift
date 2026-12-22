@@ -8,6 +8,34 @@ import Testing
 @Suite(.serialized)
 struct CLIEndToEndTests {
     @Test
+    @MainActor
+    func `version matches release metadata`() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .deletingLastPathComponent()
+        let metadata = try String(contentsOf: root.appendingPathComponent("version.env"), encoding: .utf8)
+        let line = try #require(metadata.split(separator: "\n").first { $0.hasPrefix("MARKETING_VERSION=") })
+        let version = try #require(line.split(separator: "=").last)
+        let output = try await runCLI(["--version"])
+        #expect(output == "repobar \(version)\n")
+    }
+
+    @Test(arguments: ["--help", "-h", "--version"])
+    @MainActor
+    func `end of options keeps literal reference text`(text: String) async throws {
+        let output = try await runCLI(["reference-translate", "--json", "--", text])
+        let result = try JSONDecoder().decode(ReferenceTranslationOutput.self, from: Data(output.utf8))
+        #expect(result.input == text)
+    }
+
+    @Test(arguments: ["list", "use", "remove"])
+    @MainActor
+    func `account help describes the selected command`(name: String) async throws {
+        let output = try await runCLI(["accounts", name, "--help"])
+        #expect(output.contains("repobar accounts \(name)"))
+        #expect(try await runCLI(["help", "accounts", name]) == output)
+    }
+
+    @Test
     func `fixture commands capture output larger than pipe capacity`() throws {
         try runProcess(
             "sh",
@@ -349,12 +377,8 @@ private func withCurrentDirectory<T>(_ url: URL, _ work: () async throws -> T) a
 
 @MainActor
 private func runCLI(_ args: [String]) async throws -> String {
-    let argv = CLIArgumentNormalizer.normalize(["repobar"] + args)
-    let program = Program(descriptors: [RepoBarRoot.descriptor()])
-    let invocation = try program.resolve(arguments: argv)
-    var command = try RepoBarCLI.makeCommand(from: invocation)
-    return try await captureStdout {
-        try await command.run()
+    try await captureStdout {
+        try await RepoBarCLI.run(arguments: ["repobar"] + args)
     }
 }
 

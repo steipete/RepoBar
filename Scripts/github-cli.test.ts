@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { once } from 'node:events';
+import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { test, type TestContext } from 'node:test';
+import { buildSchema, introspectionFromSchema } from 'graphql';
 
 type Request = { method: string; url: string; authorization?: string; body: string };
 type Reply = { status?: number; json?: unknown; body?: string };
@@ -49,6 +52,29 @@ function run(script: string, args: string[], base: string, overrides: Record<str
 }
 
 const repo = { stargazers_count: 5, open_issues_count: 3, default_branch: 'main' };
+
+test('schema refresh converts introspection and preserves both files on GraphQL errors', async (t) => {
+  const dir = await mkdtemp(path.join(tmpdir(), 'repobar-schema-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  const json = path.join(dir, 'schema.json');
+  const sdl = path.join(dir, 'schema.graphqls');
+  const data = introspectionFromSchema(buildSchema('type Query { sample: String }'));
+  const f = await fixture(t, () => ({ json: { data } }));
+  const refresh = (base: string) => run('json_to_sdl.js', [json, sdl, '--fetch'], base);
+  const result = await refresh(f.base);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(f.requests[0].url, '/fallback/graphql');
+  assert.equal(f.requests[0].authorization, 'Bearer fixture-fallback');
+  assert.match(JSON.parse(f.requests[0].body).query, /__schema/);
+  const original = await Promise.all([readFile(json, 'utf8'), readFile(sdl, 'utf8')]);
+  assert.equal(original[0], JSON.stringify({ data }));
+  assert.match(original[1], /sample: String/);
+
+  const bad = await fixture(t, () => ({ json: { data, errors: [{ message: 'incomplete' }] } }));
+  assert.notEqual((await refresh(bad.base)).code, 0);
+  assert.deepEqual(await Promise.all([readFile(json, 'utf8'), readFile(sdl, 'utf8')]), original);
+});
+
 const graph = { data: { repository: { issues: { totalCount: 3 }, pullRequests: { totalCount: 2 }, latestRelease: null } }, extensions: { fixture: true } };
 
 for (const placement of ['before', 'after']) {
