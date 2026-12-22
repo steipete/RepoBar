@@ -108,10 +108,6 @@ struct ReferenceTranslationOutput: Codable, Equatable {
     let runID: Int64?
     let matches: [Match]
 
-    init(input: String, query: GitHubReferenceQuery?) {
-        self.init(input: input, queries: query.map { [$0] } ?? [])
-    }
-
     init(input: String, queries: [GitHubReferenceQuery]) {
         self.input = input
         let primaryQuery = queries.first

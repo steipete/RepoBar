@@ -1,41 +1,62 @@
+import Kingfisher
 import SwiftUI
 
 struct RecentItemRowView<Leading: View, Content: View>: View {
     let alignment: VerticalAlignment
-    let leadingSpacing: CGFloat
-    let horizontalPadding: CGFloat
-    let verticalPadding: CGFloat
     let onOpen: () -> Void
     let leading: Leading
     let content: Content
 
     init(
         alignment: VerticalAlignment = .top,
-        leadingSpacing: CGFloat = 8,
-        horizontalPadding: CGFloat = 10,
-        verticalPadding: CGFloat = 6,
         onOpen: @escaping () -> Void,
         @ViewBuilder leading: () -> Leading,
         @ViewBuilder content: () -> Content
     ) {
         self.alignment = alignment
-        self.leadingSpacing = leadingSpacing
-        self.horizontalPadding = horizontalPadding
-        self.verticalPadding = verticalPadding
         self.onOpen = onOpen
         self.leading = leading()
         self.content = content()
     }
 
     var body: some View {
-        HStack(alignment: self.alignment, spacing: self.leadingSpacing) {
+        HStack(alignment: self.alignment, spacing: 8) {
             self.leading
             self.content
             Spacer(minLength: 2)
         }
-        .padding(.horizontal, self.horizontalPadding)
-        .padding(.vertical, self.verticalPadding)
+        .padding(.horizontal, 10)
+        .padding(.vertical, 6)
         .contentShape(Rectangle())
         .onTapGesture { self.onOpen() }
+    }
+}
+
+struct RecentItemAvatar: View {
+    let url: URL?
+    let symbol: String
+
+    var body: some View {
+        if let url {
+            KFImage(url)
+                .placeholder { self.avatarPlaceholder }
+                .resizable()
+                .scaledToFill()
+                .frame(width: 20, height: 20)
+                .clipShape(Circle())
+        } else {
+            self.avatarPlaceholder
+                .frame(width: 20, height: 20)
+        }
+    }
+
+    private var avatarPlaceholder: some View {
+        Circle()
+            .fill(Color(nsColor: .separatorColor))
+            .overlay(
+                Image(systemName: self.symbol)
+                    .font(.system(size: 10))
+                    .foregroundStyle(.secondary)
+            )
     }
 }

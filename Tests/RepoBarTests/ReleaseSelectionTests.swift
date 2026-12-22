@@ -1,5 +1,4 @@
 import Foundation
-@testable import RepoBar
 @testable import RepoBarCore
 import Testing
 
@@ -23,7 +22,7 @@ struct ReleaseSelectionTests {
             )
         ]
 
-        let picked = GitHubClient.latestRelease(from: releases)
+        let picked = GitHubReleasePicker.latestRelease(from: releases)
         #expect(picked?.tag == "v0.4.1")
     }
 
@@ -47,7 +46,7 @@ struct ReleaseSelectionTests {
             )
         ]
 
-        let picked = GitHubClient.latestRelease(from: releases)
+        let picked = GitHubReleasePicker.latestRelease(from: releases)
         #expect(picked?.tag == "v0.5.0")
         #expect(picked?.publishedAt == Date(timeIntervalSince1970: 1_700_150_000))
     }
@@ -72,7 +71,7 @@ struct ReleaseSelectionTests {
             )
         ]
 
-        let picked = GitHubClient.latestRelease(from: releases)
+        let picked = GitHubReleasePicker.latestRelease(from: releases)
         #expect(picked?.tag == "v1.0.0")
     }
 
@@ -104,13 +103,13 @@ struct ReleaseSelectionTests {
             url: "https://example.com/1.0.0"
         ))
 
-        let picked = GitHubClient.latestRelease(from: releases)
+        let picked = GitHubReleasePicker.latestRelease(from: releases)
         #expect(picked?.tag == "v1.0.0")
     }
 
     @Test
     func `returns nil when no releases`() {
-        let picked = GitHubClient.latestRelease(from: [])
+        let picked = GitHubReleasePicker.latestRelease(from: [])
         #expect(picked == nil)
     }
 }

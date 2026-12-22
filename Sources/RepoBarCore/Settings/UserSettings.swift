@@ -269,9 +269,8 @@ public struct RepoListSettings: Equatable, Codable {
         self.showForks = try container.decodeIfPresent(Bool.self, forKey: .showForks) ?? false
         self.showArchived = try container.decodeIfPresent(Bool.self, forKey: .showArchived) ?? false
         self.menuSortKey = try container.decodeIfPresent(RepositorySortKey.self, forKey: .menuSortKey) ?? .activity
-        // An unknown filter (for example after a downgrade) falls back to All instead of failing the whole settings decode.
-        let storedMenuRepoSelection = try container.decodeIfPresent(String.self, forKey: .menuRepoSelection)
-        self.menuRepoSelection = storedMenuRepoSelection.flatMap(MenuRepoSelection.init(rawValue:)) ?? .all
+        // Keep the rest of the list intact if a newer app saved an unfamiliar filter.
+        self.menuRepoSelection = (try? container.decode(MenuRepoSelection.self, forKey: .menuRepoSelection)) ?? .all
         self.pinnedRepositories = try container.decodeIfPresent([String].self, forKey: .pinnedRepositories) ?? []
         self.hiddenRepositories = try container.decodeIfPresent([String].self, forKey: .hiddenRepositories) ?? []
         self.ownerFilter = try container.decodeIfPresent([String].self, forKey: .ownerFilter) ?? []
@@ -343,6 +342,9 @@ public struct AISummarySettings: Equatable, Codable, Sendable {
 
     public var enabled = false
     public var model = defaultModel
+    public var provider: AISummaryProvider = .openAI
+    public var compatibleBaseURL = ""
+    public var compatibleModel = ""
 
     public init() {}
 
@@ -356,6 +358,9 @@ public struct AISummarySettings: Equatable, Codable, Sendable {
     enum CodingKeys: String, CodingKey {
         case enabled
         case model
+        case provider
+        case compatibleBaseURL
+        case compatibleModel
     }
 
     public init(from decoder: Decoder) throws {
@@ -363,6 +368,22 @@ public struct AISummarySettings: Equatable, Codable, Sendable {
         self.enabled = try container.decodeIfPresent(Bool.self, forKey: .enabled) ?? false
         let decodedModel = try container.decodeIfPresent(String.self, forKey: .model) ?? Self.defaultModel
         self.model = Self.normalizedModel(decodedModel)
+        let decodedProvider = try container.decodeIfPresent(String.self, forKey: .provider)
+        self.provider = decodedProvider.flatMap(AISummaryProvider.init(rawValue:)) ?? .openAI
+        self.compatibleBaseURL = try container.decodeIfPresent(String.self, forKey: .compatibleBaseURL) ?? ""
+        self.compatibleModel = try container.decodeIfPresent(String.self, forKey: .compatibleModel) ?? ""
+    }
+}
+
+public enum AISummaryProvider: String, CaseIterable, Codable, Sendable {
+    case openAI = "openai"
+    case openAICompatible = "openai-compatible"
+
+    public var label: String {
+        switch self {
+        case .openAI: "OpenAI"
+        case .openAICompatible: "OpenAI-compatible"
+        }
     }
 }
 

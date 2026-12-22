@@ -63,17 +63,17 @@
 
         public func smartSync(at repoURL: URL) throws -> LocalGitSyncResult {
             let git = LocalGitRunner()
-            guard isClean(at: repoURL, git: git) else { throw LocalGitError.dirtyWorkingTree }
-            guard currentBranch(at: repoURL, git: git) != "detached" else { throw LocalGitError.detachedHead }
-            guard upstreamBranch(at: repoURL, git: git) != nil else { throw LocalGitError.missingUpstream }
+            guard git.status(at: repoURL)?.isClean == true else { throw LocalGitError.dirtyWorkingTree }
+            guard git.currentBranch(at: repoURL) != "detached" else { throw LocalGitError.detachedHead }
+            guard git.upstreamBranch(at: repoURL) != nil else { throw LocalGitError.missingUpstream }
 
             _ = try git.run(["fetch", "--prune"], in: repoURL)
-            var (ahead, behind) = aheadBehind(at: repoURL, git: git)
+            var (ahead, behind) = git.aheadBehind(at: repoURL)
             var didPull = false
             if (behind ?? 0) > 0 {
                 _ = try git.run(["pull", "--rebase", "--autostash"], in: repoURL)
                 didPull = true
-                (ahead, behind) = aheadBehind(at: repoURL, git: git)
+                (ahead, behind) = git.aheadBehind(at: repoURL)
             }
 
             var didPush = false
@@ -87,8 +87,8 @@
 
         public func rebaseOntoUpstream(at repoURL: URL) throws {
             let git = LocalGitRunner()
-            guard isClean(at: repoURL, git: git) else { throw LocalGitError.dirtyWorkingTree }
-            guard upstreamBranch(at: repoURL, git: git) != nil else { throw LocalGitError.missingUpstream }
+            guard git.status(at: repoURL)?.isClean == true else { throw LocalGitError.dirtyWorkingTree }
+            guard git.upstreamBranch(at: repoURL) != nil else { throw LocalGitError.missingUpstream }
 
             _ = try git.run(["fetch", "--prune"], in: repoURL)
             _ = try git.run(["rebase", "--autostash", "@{u}"], in: repoURL)
@@ -96,7 +96,7 @@
 
         public func hardResetToUpstream(at repoURL: URL) throws {
             let git = LocalGitRunner()
-            guard upstreamBranch(at: repoURL, git: git) != nil else { throw LocalGitError.missingUpstream }
+            guard git.upstreamBranch(at: repoURL) != nil else { throw LocalGitError.missingUpstream }
 
             _ = try git.run(["fetch", "--prune"], in: repoURL)
             _ = try git.run(["reset", "--hard", "@{u}"], in: repoURL)
@@ -104,7 +104,7 @@
 
         public func branches(at repoURL: URL) throws -> [LocalGitBranch] {
             let git = LocalGitRunner()
-            let current = currentBranch(at: repoURL, git: git)
+            let current = git.currentBranch(at: repoURL)
             let raw = try git.run(["branch", "--format=%(refname:short)"], in: repoURL)
             let names = raw.split(whereSeparator: \.isNewline).map { String($0) }
             return names.map { name in
@@ -114,14 +114,14 @@
 
         public func branchDetails(at repoURL: URL) throws -> LocalGitBranchSnapshot {
             let git = LocalGitRunner()
-            let current = currentBranch(at: repoURL, git: git)
+            let current = git.currentBranch(at: repoURL)
             let isDetached = current == "detached"
             let detachedInfo = isDetached ? lastCommitInfo(for: "HEAD", at: repoURL, git: git) : (nil, nil)
             let raw = try git.run(["branch", "--format=%(refname:short)"], in: repoURL)
             let names = raw.split(whereSeparator: \.isNewline).map { String($0) }
             let branches = names.map { name in
-                let upstream = upstreamBranch(for: name, at: repoURL, git: git)
-                let (ahead, behind) = aheadBehind(for: name, upstream: upstream, at: repoURL, git: git)
+                let upstream = git.upstreamBranch(for: name, at: repoURL)
+                let (ahead, behind) = git.aheadBehind(for: name, upstream: upstream, at: repoURL)
                 let (date, author) = lastCommitInfo(for: name, at: repoURL, git: git)
                 return LocalGitBranchDetails(
                     name: name,
@@ -155,14 +155,14 @@
 
                 let branch = currentIsDetached ? nil : currentBranch
                 let isCurrent = path.standardizedFileURL == repoURL.standardizedFileURL
-                let upstream = branch.flatMap { upstreamBranch(for: $0, at: repoURL, git: git) }
-                let (ahead, behind) = aheadBehind(for: branch, upstream: upstream, at: repoURL, git: git)
+                let upstream = branch.flatMap { git.upstreamBranch(for: $0, at: repoURL) }
+                let (ahead, behind) = git.aheadBehind(for: branch, upstream: upstream, at: repoURL)
                 let (lastDate, lastAuthor) = lastCommitInfo(
                     for: branch ?? "HEAD",
                     at: path,
                     git: git
                 )
-                let dirtyCounts = dirtyCounts(at: path, git: git)
+                let dirtyCounts = git.status(at: path)?.counts
                 entries.append(LocalGitWorktree(
                     path: path,
                     branch: branch,
@@ -220,98 +220,6 @@
         }
     }
 
-    private struct LocalGitRunner {
-        func run(_ arguments: [String], in directory: URL) throws -> String {
-            let result = try GitProcessRunner.run(arguments, in: directory)
-            if result.terminationStatus != 0 {
-                throw LocalGitRunnerError.commandFailed(output: result.stdout, error: result.stderr)
-            }
-            return result.stdout
-        }
-    }
-
-    private enum LocalGitRunnerError: LocalizedError {
-        case commandFailed(output: String, error: String)
-
-        var errorDescription: String? {
-            switch self {
-            case let .commandFailed(output, error):
-                let message = error.trimmingCharacters(in: .whitespacesAndNewlines)
-                if message.isEmpty == false {
-                    return message
-                }
-                let fallback = output.trimmingCharacters(in: .whitespacesAndNewlines)
-                return fallback.isEmpty ? "Git command failed." : fallback
-            }
-        }
-    }
-
-    private func isClean(at repoURL: URL, git: LocalGitRunner) -> Bool {
-        let output = try? git.run(["status", "--porcelain"], in: repoURL)
-        return output?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? false
-    }
-
-    private func currentBranch(at repoURL: URL, git: LocalGitRunner) -> String {
-        guard let raw = try? git.run(["rev-parse", "--abbrev-ref", "HEAD"], in: repoURL) else {
-            return "unknown"
-        }
-
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed == "HEAD" ? "detached" : trimmed
-    }
-
-    private func upstreamBranch(at repoURL: URL, git: LocalGitRunner) -> String? {
-        guard let raw = try? git.run(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "@{u}"], in: repoURL) else {
-            return nil
-        }
-
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
-    }
-
-    private func upstreamBranch(for branch: String, at repoURL: URL, git: LocalGitRunner) -> String? {
-        guard let raw = try? git.run(["rev-parse", "--abbrev-ref", "--symbolic-full-name", "\(branch)@{u}"], in: repoURL) else {
-            return nil
-        }
-
-        let trimmed = raw.trimmingCharacters(in: .whitespacesAndNewlines)
-        return trimmed.isEmpty ? nil : trimmed
-    }
-
-    private func aheadBehind(at repoURL: URL, git: LocalGitRunner) -> (ahead: Int?, behind: Int?) {
-        guard let output = try? git.run(["rev-list", "--left-right", "--count", "@{u}...HEAD"], in: repoURL) else {
-            return (nil, nil)
-        }
-
-        let parts = output.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
-        guard parts.count >= 2,
-              let behind = Int(parts[0]),
-              let ahead = Int(parts[1])
-        else { return (nil, nil) }
-
-        return (ahead, behind)
-    }
-
-    private func aheadBehind(
-        for branch: String?,
-        upstream: String?,
-        at repoURL: URL,
-        git: LocalGitRunner
-    ) -> (ahead: Int?, behind: Int?) {
-        guard let upstream, let branch else { return (nil, nil) }
-        guard let output = try? git.run(["rev-list", "--left-right", "--count", "\(upstream)...\(branch)"], in: repoURL) else {
-            return (nil, nil)
-        }
-
-        let parts = output.split(whereSeparator: { $0 == " " || $0 == "\t" || $0 == "\n" })
-        guard parts.count >= 2,
-              let behind = Int(parts[0]),
-              let ahead = Int(parts[1])
-        else { return (nil, nil) }
-
-        return (ahead, behind)
-    }
-
     private func lastCommitInfo(
         for ref: String,
         at repoURL: URL,
@@ -329,54 +237,5 @@
 
         let author = parts.count > 1 ? parts[1] : nil
         return (Date(timeIntervalSince1970: timestamp), author)
-    }
-
-    private func dirtyCounts(at repoURL: URL, git: LocalGitRunner) -> LocalDirtyCounts? {
-        guard let output = try? git.run(["status", "--porcelain"], in: repoURL) else { return nil }
-
-        var added: Set<String> = []
-        var modified: Set<String> = []
-        var deleted: Set<String> = []
-
-        for rawLine in output.split(whereSeparator: \.isNewline) {
-            let line = String(rawLine)
-            guard line.count >= 3 else { continue }
-
-            let status = String(line.prefix(2))
-            var path = String(line.dropFirst(3)).trimmingCharacters(in: .whitespacesAndNewlines)
-            if let arrowRange = path.range(of: " -> ") {
-                path = String(path[arrowRange.upperBound...])
-            }
-            guard path.isEmpty == false else { continue }
-
-            if status == "??" {
-                added.insert(path)
-                continue
-            }
-
-            if status.contains("D") {
-                deleted.insert(path)
-                continue
-            }
-
-            if status.contains("A") {
-                added.insert(path)
-                continue
-            }
-
-            let isModified = status.contains("M")
-                || status.contains("R")
-                || status.contains("C")
-                || status.contains("T")
-                || status.contains("U")
-            if isModified {
-                modified.insert(path)
-            }
-        }
-
-        if added.isEmpty, modified.isEmpty, deleted.isEmpty {
-            return nil
-        }
-        return LocalDirtyCounts(added: added.count, modified: modified.count, deleted: deleted.count)
     }
 #endif

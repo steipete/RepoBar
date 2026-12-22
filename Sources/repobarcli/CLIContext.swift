@@ -94,10 +94,6 @@ func mirrorResolvedActiveAccount(settings: inout UserSettings) {
     )
 }
 
-func makeRepoURL(baseHost: URL, owner: String, name: String) -> URL {
-    RepoIdentifier(owner: owner, name: name).webURL(baseHost: baseHost)
-}
-
 func requireRepoName(_ name: String?) throws -> String {
     guard let name = name?.trimmingCharacters(in: .whitespacesAndNewlines), name.isEmpty == false else {
         throw ValidationError("Missing repository name (owner/name)")

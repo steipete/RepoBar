@@ -1,4 +1,3 @@
-import Algorithms
 import Foundation
 import RepoBarCore
 
@@ -19,26 +18,29 @@ final class GitHubPullRequestNotificationRunner {
     ) async {
         guard settings.enabled else { return }
 
-        let pinnedRepositories = Self.uniqueRepositoryFullNames(pinnedRepositories)
-        guard pinnedRepositories.isEmpty == false else {
+        let repositories = NotificationRepositories(pinnedRepositories)
+        guard repositories.names.isEmpty == false else {
             self.snapshotStore.save(GitHubPullRequestNotificationSnapshotState())
             return
         }
 
         let refreshStartedAt = Date()
-        let pullRequestsByRepository = await self.fetchPinnedPullRequests(
-            for: pinnedRepositories,
-            github: github,
-            concurrencyLimit: concurrencyLimit,
-            includeCommentCounts: settings.comments
-        )
+        let pullRequestsByRepository = await repositories.fetch(concurrencyLimit: concurrencyLimit) { owner, name in
+            try await github.recentPullRequests(
+                owner: owner,
+                name: name,
+                limit: 20,
+                state: .all,
+                includeCommentCounts: settings.comments
+            )
+        }
 
         let previousState = self.snapshotStore.load()
         let result = GitHubPullRequestNotificationDetector.events(
             for: pullRequestsByRepository,
             previousState: previousState,
             settings: settings,
-            trackedRepositoryFullNames: pinnedRepositories,
+            trackedRepositoryFullNames: repositories.names,
             observedAt: refreshStartedAt
         )
         self.snapshotStore.save(result.state)
@@ -57,45 +59,6 @@ final class GitHubPullRequestNotificationRunner {
 
     func resetSnapshots() {
         self.snapshotStore.clear()
-    }
-
-    private func fetchPinnedPullRequests(
-        for fullNames: [String],
-        github: GitHubClient,
-        concurrencyLimit: Int,
-        includeCommentCounts: Bool
-    ) async -> [String: [RepoPullRequestSummary]] {
-        var result: [String: [RepoPullRequestSummary]] = [:]
-        for chunk in fullNames.chunks(ofCount: max(1, concurrencyLimit)) {
-            await withTaskGroup(of: (String, [RepoPullRequestSummary])?.self) { group in
-                for fullName in chunk {
-                    guard let parts = Self.repositoryParts(from: fullName) else { continue }
-
-                    group.addTask {
-                        do {
-                            let pulls = try await github.recentPullRequests(
-                                owner: parts.owner,
-                                name: parts.name,
-                                limit: 20,
-                                state: .all,
-                                includeCommentCounts: includeCommentCounts
-                            )
-                            return (fullName, pulls)
-                        } catch {
-                            return nil
-                        }
-                    }
-                }
-
-                for await entry in group {
-                    guard let (fullName, pullRequests) = entry else { continue }
-
-                    result[fullName] = pullRequests
-                }
-            }
-        }
-
-        return result
     }
 
     private static func notification(
@@ -148,25 +111,5 @@ final class GitHubPullRequestNotificationRunner {
         }
 
         return "\(title)\n\(detail)"
-    }
-
-    private nonisolated static func uniqueRepositoryFullNames(_ fullNames: [String]) -> [String] {
-        var seen = Set<String>()
-        var result: [String] = []
-        for fullName in fullNames {
-            let trimmed = fullName.trimmingCharacters(in: .whitespacesAndNewlines)
-            let key = trimmed.lowercased()
-            guard trimmed.isEmpty == false, seen.insert(key).inserted else { continue }
-
-            result.append(trimmed)
-        }
-        return result
-    }
-
-    private nonisolated static func repositoryParts(from fullName: String) -> (owner: String, name: String)? {
-        let parts = fullName.split(separator: "/", maxSplits: 1).map(String.init)
-        guard parts.count == 2, parts[0].isEmpty == false, parts[1].isEmpty == false else { return nil }
-
-        return (parts[0], parts[1])
     }
 }

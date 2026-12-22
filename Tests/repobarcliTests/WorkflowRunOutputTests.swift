@@ -17,7 +17,7 @@ struct WorkflowRunOutputTests {
             ]]
         ]
         let data = try JSONSerialization.data(withJSONObject: response)
-        let run = try #require(GitHubClient.decodeRecentWorkflowRuns(from: data).first)
+        let run = try #require(GitHubRecentDecoders.decodeRecentWorkflowRuns(from: data).first)
         let encoded = try JSONEncoder().encode(WorkflowRunOutput(run))
         let output = try #require(JSONSerialization.jsonObject(with: encoded) as? [String: Any])
 

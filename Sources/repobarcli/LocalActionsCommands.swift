@@ -18,10 +18,7 @@ struct LocalSyncCommand: CommanderRunnableCommand {
 
     mutating func bind(_ values: ParsedValues) throws {
         self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -68,10 +65,7 @@ struct LocalRebaseCommand: CommanderRunnableCommand {
 
     mutating func bind(_ values: ParsedValues) throws {
         self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -118,10 +112,7 @@ struct LocalResetCommand: CommanderRunnableCommand {
     mutating func bind(_ values: ParsedValues) throws {
         self.output.bind(values)
         self.assumeYes = values.flag("assumeYes")
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -169,10 +160,7 @@ struct LocalBranchesCommand: CommanderRunnableCommand {
 
     mutating func bind(_ values: ParsedValues) throws {
         self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -217,10 +205,7 @@ struct WorktreesCommand: CommanderRunnableCommand {
 
     mutating func bind(_ values: ParsedValues) throws {
         self.output.bind(values)
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -260,10 +245,7 @@ struct OpenFinderCommand: CommanderRunnableCommand {
     }
 
     mutating func bind(_ values: ParsedValues) throws {
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -287,10 +269,7 @@ struct OpenTerminalCommand: CommanderRunnableCommand {
     }
 
     mutating func bind(_ values: ParsedValues) throws {
-        if values.positional.count > 1 {
-            throw ValidationError("Only one repository or path can be specified")
-        }
-        self.target = values.positional.first
+        self.target = try values.localTarget()
     }
 
     mutating func run() async throws {
@@ -383,5 +362,15 @@ struct CheckoutCommand: CommanderRunnableCommand {
         }
 
         print("Checked out \(repo.fullName) → \(PathFormatter.displayString(destinationURL.path))")
+    }
+}
+
+private extension ParsedValues {
+    func localTarget() throws -> String? {
+        guard self.positional.count <= 1 else {
+            throw ValidationError("Only one repository or path can be specified")
+        }
+
+        return self.positional.first
     }
 }

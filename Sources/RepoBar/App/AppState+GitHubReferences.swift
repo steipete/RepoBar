@@ -1,4 +1,3 @@
-import Algorithms
 import Foundation
 import RepoBarCore
 
@@ -86,7 +85,7 @@ extension AppState {
             onProgress?(Self.orderedReferenceMatches(matchesByIndex))
         }
 
-        for chunk in indexedQueries.chunks(ofCount: AppLimits.GitHubReferenceMonitor.resolutionConcurrencyLimit) {
+        for chunk in indexedQueries.repoBarBatches(of: AppLimits.GitHubReferenceMonitor.resolutionConcurrencyLimit) {
             await withTaskGroup(of: (Int, GitHubReferenceMatch?).self) { group in
                 for (index, query) in chunk {
                     group.addTask {

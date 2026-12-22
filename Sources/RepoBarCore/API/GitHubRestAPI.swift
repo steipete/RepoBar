@@ -737,16 +737,6 @@ private struct CommitRecentResponse: Decodable {
     let sha: String
 }
 
-private struct InstallationReposResponse: Decodable {
-    let totalCount: Int
-    let repositories: [RepoItem]
-
-    enum CodingKeys: String, CodingKey {
-        case totalCount = "total_count"
-        case repositories
-    }
-}
-
 private struct RateLimitResponse: Decodable {
     let resources: [String: RateLimitResourceResponse]
 }

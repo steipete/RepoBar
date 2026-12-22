@@ -110,6 +110,25 @@ struct AppStateSettingsTests {
     }
 
     @Test
+    func `unrelated app saves preserve a CLI menu filter until the user changes it`() throws {
+        let fixture = try CredentialFixture()
+        defer { fixture.cleanUp() }
+        let app = fixture.makeApp()
+        var fromCLI = fixture.settings.load()
+        fromCLI.repoList.menuRepoSelection = .pinned
+        fixture.settings.save(fromCLI)
+
+        app.updateSetting(\.repoList.showForks, to: true)
+        #expect(app.session.menuRepoSelection == .all)
+        #expect(fixture.makeApp().session.menuRepoSelection == .pinned)
+        #expect(fixture.settings.load().repoList.showForks)
+
+        app.session.menuRepoSelection = .work
+        app.persistSettings()
+        #expect(fixture.settings.load().repoList.menuRepoSelection == .work)
+    }
+
+    @Test
     func `signed-out refresh shows local repositories without replacing the saved menu filter`() async throws {
         let fixture = try CredentialFixture()
         defer { fixture.cleanUp() }
@@ -126,5 +145,37 @@ struct AppStateSettingsTests {
         #expect(appState.session.effectiveMenuRepoSelection == .local)
         #expect(appState.session.menuRepoSelection == .pinned)
         #expect(fixture.settings.load().repoList.menuRepoSelection == .pinned)
+    }
+}
+
+@MainActor
+struct AISummaryAppStateTests {
+    @Test
+    func `summary settings use the injected credential store and preserve OpenAI credentials`() throws {
+        let suiteName = "com.steipete.repobar.summary-tests.\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let tokens = TokenStore(service: "summary-tests", storage: .file(directory))
+        let keys = OpenAIAPIKeyStore(tokenStore: tokens, environmentValue: { _ in nil })
+        let state = AppState(
+            settingsStore: SettingsStore(defaults: defaults),
+            aiSummaryKeyStore: keys,
+            accountManager: AccountManager(tokenStore: tokens)
+        )
+        try state.saveAISummaryAPIKey("synthetic-openai", for: AISummarySettings())
+        var compatible = AISummarySettings()
+        compatible.provider = .openAICompatible
+        compatible.compatibleBaseURL = "https://gateway.example/v1"
+        compatible.compatibleModel = "demo"
+        #expect(state.aiSummaryAPIKeySource(for: compatible) == .missing)
+        try state.saveAISummaryAPIKey("synthetic-compatible", for: compatible)
+        #expect(state.aiSummaryAPIKeySource(for: compatible) == .keychain)
+        compatible.compatibleBaseURL = "https://other.example/v1"
+        #expect(state.aiSummaryAPIKeySource(for: compatible) == .keychainForOtherEndpoint)
+        state.clearAISummaryAPIKey(for: .openAICompatible)
+        #expect(state.aiSummaryAPIKeySource(for: compatible) == .missing)
+        #expect(keys.resolve().key == "synthetic-openai")
     }
 }

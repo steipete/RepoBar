@@ -1,4 +1,3 @@
-import Algorithms
 import Foundation
 import RepoBarCore
 
@@ -35,7 +34,7 @@ extension AppState {
         var firstError: Error?
         var failedSearches = 0
 
-        for chunk in repositories.chunks(ofCount: AppLimits.IssueNavigator.repositorySearchConcurrencyLimit) {
+        for chunk in repositories.repoBarBatches(of: AppLimits.IssueNavigator.repositorySearchConcurrencyLimit) {
             await withTaskGroup(of: Result<[GitHubReferenceMatch], Error>.self) { group in
                 for repo in chunk {
                     group.addTask {
@@ -220,7 +219,7 @@ extension AppState {
         var matches: [GitHubReferenceMatch] = []
         let github = self.github
 
-        for chunk in repositories.chunks(ofCount: AppLimits.IssueNavigator.repositorySearchConcurrencyLimit) {
+        for chunk in repositories.repoBarBatches(of: AppLimits.IssueNavigator.repositorySearchConcurrencyLimit) {
             await withTaskGroup(of: [GitHubReferenceMatch].self) { group in
                 for repo in chunk {
                     group.addTask {
@@ -269,7 +268,7 @@ extension AppState {
         includePullRequests: Bool,
         limit: Int
     ) async throws -> [GitHubReferenceMatch] {
-        guard let parts = repositoryParts(from: repositoryFullName) else { return [] }
+        guard let parts = RepositoryName.split(repositoryFullName) else { return [] }
 
         async let issuesItems: [RepoIssueSummary] = includeIssues
             ? github.recentIssues(owner: parts.owner, name: parts.name, limit: limit)
@@ -309,13 +308,6 @@ extension AppState {
         })
 
         return Self.dedupedGitHubReferenceMatches(matches)
-    }
-
-    private nonisolated static func repositoryParts(from fullName: String) -> (owner: String, name: String)? {
-        let parts = fullName.split(separator: "/", maxSplits: 1).map(String.init)
-        guard parts.count == 2, parts[0].isEmpty == false, parts[1].isEmpty == false else { return nil }
-
-        return (parts[0], parts[1])
     }
 }
 

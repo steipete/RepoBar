@@ -3,6 +3,41 @@
     <channel>
         <title>RepoBar</title>
         <item>
+            <title>0.11.1</title>
+            <pubDate>Mon, 21 Dec 2026 18:32:07 +0000</pubDate>
+            <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
+            <sparkle:version>41</sparkle:version>
+            <sparkle:shortVersionString>0.11.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;body&gt;&lt;pre&gt;## 0.11.1 - 2026-12-21
+
+**Highlights:** Sparkle security fixes prevent release notes from opening links without a click and restrict update paths for sandboxed apps. RepoBar also accounts for image cache memory more accurately on macOS.
+
+- Update Sparkle to 2.11.0 and Commander to 0.3.1, and refresh pnpm and tsx for the developer tools.
+- Update Kingfisher to 8.17.1 for corrected macOS image-memory accounting and progressive-image delivery; refresh the pinned Node.js setup action used by CI and release verification.
+&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <enclosure url="https://github.com/steipete/RepoBar/releases/download/v0.11.1/RepoBar-0.11.1.zip" length="26415689" type="application/octet-stream" sparkle:edSignature="+8qWhqZEtop/qYbNO84Zw0+zMVGjfWQXwAJ0Ud2i/9edFJ+Cp9/4uTRpe306NVjLwMBwUSYbprRb3E+INMNfBA==" />
+        </item>
+        <item>
+            <title>0.11.0</title>
+            <pubDate>Wed, 09 Dec 2026 19:17:20 +0000</pubDate>
+            <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
+            <sparkle:version>40</sparkle:version>
+            <sparkle:shortVersionString>0.11.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;body&gt;&lt;pre&gt;## 0.11.0 - 2026-12-09
+
+**Highlights:** Use separately authenticated Responses-compatible endpoints for AI summaries, and fix command and argument injection advisories in CLI tooling.
+
+- Add separately authenticated HTTPS Responses-compatible AI summary endpoints, with endpoint-bound keys and no redirect or OpenAI-key fallback. Thanks @yashiels. (#157, #159)
+
+- Update cross-spawn to 7.1.2 in the CLI tooling lockfile to fix Windows command and argument injection advisories.
+- Refresh Apollo, GRDB, and Kingfisher within their existing major versions while preserving Swift 6.2 and macOS 15 support.
+- Refresh Kingfisher, SwiftLog, Swiftdansi, ANSI tooling, and pnpm after the dependency cooldown while preserving the Swift 6.2 and Node.js 22.13 minimums.
+&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <enclosure url="https://github.com/steipete/RepoBar/releases/download/v0.11.0/RepoBar-0.11.0.zip" length="27153902" type="application/octet-stream" sparkle:edSignature="27Ut6kfMHMhSYJIsfMK/VtBc945HeGnfX26R1Y8DJh9AWGvbxl0bMPiZofZK2epe2EINpiN0SFQYLm+9nlz6DA==" />
+        </item>
+        <item>
             <title>0.10.5</title>
             <pubDate>Mon, 16 Nov 2026 07:11:03 +0000</pubDate>
             <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>

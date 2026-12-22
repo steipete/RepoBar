@@ -2,7 +2,23 @@
 
 ## Unreleased
 
-- Remember the main menu's All, Pinned, Local, or Work filter across relaunches so pinned repositories can serve as a persistent curated list; signing out shows local repositories without resetting the saved filter, and the CLI accepts `repobar settings set menu-filter`. (#108)
+- Remember the main menu’s All, Pinned, Local, or Work filter across launches. Set it with `repobar settings set menu-filter`. Signing out shows Local and keeps your saved choice. Thanks @officialasishkumar. (#170, #108)
+
+## 0.11.1 - 2026-12-21
+
+**Highlights:** Sparkle security fixes prevent release notes from opening links without a click and restrict update paths for sandboxed apps. RepoBar also accounts for image cache memory more accurately on macOS.
+
+- Update Sparkle to 2.11.0 and Commander to 0.3.1, and refresh pnpm and tsx for the developer tools.
+- Update Kingfisher to 8.17.1 for corrected macOS image-memory accounting and progressive-image delivery; refresh the pinned Node.js setup action used by CI and release verification.
+
+## 0.11.0 - 2026-12-09
+
+**Highlights:** Use separately authenticated Responses-compatible endpoints for AI summaries, and fix command and argument injection advisories in CLI tooling.
+
+- Add separately authenticated HTTPS Responses-compatible AI summary endpoints, with endpoint-bound keys and no redirect or OpenAI-key fallback. Thanks @yashiels. (#157, #159)
+
+- Update cross-spawn to 7.1.2 in the CLI tooling lockfile to fix Windows command and argument injection advisories.
+- Refresh Apollo, GRDB, and Kingfisher within their existing major versions while preserving Swift 6.2 and macOS 15 support.
 - Refresh Kingfisher, SwiftLog, Swiftdansi, ANSI tooling, and pnpm after the dependency cooldown while preserving the Swift 6.2 and Node.js 22.13 minimums.
 
 ## 0.10.5 - 2026-11-15

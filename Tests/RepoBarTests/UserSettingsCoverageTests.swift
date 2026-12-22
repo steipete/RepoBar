@@ -109,7 +109,8 @@ struct UserSettingsCoverageTests {
         let json = """
         {
             "menuRepoSelection": "starred",
-            "pinnedRepositories": ["steipete/RepoBar"]
+            "pinnedRepositories": ["steipete/RepoBar"],
+            "hiddenRepositories": ["apache/camel"]
         }
         """
         let data = try #require(json.data(using: .utf8))
@@ -117,6 +118,7 @@ struct UserSettingsCoverageTests {
 
         #expect(decoded.menuRepoSelection == .all)
         #expect(decoded.pinnedRepositories == ["steipete/RepoBar"])
+        #expect(decoded.hiddenRepositories == ["apache/camel"])
         #expect(decoded.displayLimit == RepoListSettings().displayLimit)
     }
 

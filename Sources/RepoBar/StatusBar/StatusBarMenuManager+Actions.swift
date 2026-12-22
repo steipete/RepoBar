@@ -8,13 +8,6 @@ extension StatusBarMenuManager {
         SettingsOpener.shared.open()
     }
 
-    @objc func logOut() {
-        Task { @MainActor in
-            await self.appState.logoutCurrentMethod()
-            self.appState.session.repositories = []
-        }
-    }
-
     @objc func quitApp() {
         NSApp.terminate(nil)
     }
@@ -216,23 +209,6 @@ extension StatusBarMenuManager {
         }
     }
 
-    @objc func copyRepoName(_ sender: NSMenuItem) {
-        guard let fullName = self.repoFullName(from: sender) else { return }
-
-        let pb = NSPasteboard.general
-        pb.clearContents()
-        pb.setString(fullName, forType: .string)
-    }
-
-    @objc func copyRepoURL(_ sender: NSMenuItem) {
-        guard let fullName = self.repoFullName(from: sender),
-              let url = self.webURLBuilder.repoURL(fullName: fullName) else { return }
-
-        let pb = NSPasteboard.general
-        pb.clearContents()
-        pb.setString(url.absoluteString, forType: .string)
-    }
-
     @objc func pinRepo(_ sender: NSMenuItem) {
         guard let fullName = self.repoFullName(from: sender) else { return }
 
@@ -252,33 +228,5 @@ extension StatusBarMenuManager {
 
         self.requestMenuReopenAfterClose()
         Task { await self.appState.hide(fullName) }
-    }
-
-    @objc func moveRepoUp(_ sender: NSMenuItem) {
-        self.requestMenuReopenAfterClose()
-        self.moveRepo(sender: sender, direction: -1)
-    }
-
-    @objc func moveRepoDown(_ sender: NSMenuItem) {
-        self.requestMenuReopenAfterClose()
-        self.moveRepo(sender: sender, direction: 1)
-    }
-
-    private func moveRepo(sender: NSMenuItem, direction: Int) {
-        guard let fullName = self.repoFullName(from: sender) else { return }
-
-        var pins = self.appState.session.settings.repoList.pinnedRepositories
-        guard let currentIndex = pins.firstIndex(where: {
-            $0.caseInsensitiveCompare(fullName) == .orderedSame
-        }) else { return }
-
-        let maxIndex = max(pins.count - 1, 0)
-        let target = max(0, min(maxIndex, currentIndex + direction))
-        guard target != currentIndex else { return }
-
-        pins.move(fromOffsets: IndexSet(integer: currentIndex), toOffset: target > currentIndex ? target + 1 : target)
-        self.appState.session.settings.repoList.pinnedRepositories = pins
-        self.appState.persistSettings()
-        self.appState.requestRefresh(cancelInFlight: true)
     }
 }

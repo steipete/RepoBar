@@ -73,7 +73,7 @@ extension AppState {
     func addPinned(_ fullName: String) async {
         guard self.session.settings.repoList.pinRepository(fullName) else { return }
 
-        self.settingsStore.save(self.session.settings)
+        self.persistSettings()
         await self.refresh()
     }
 
@@ -82,7 +82,7 @@ extension AppState {
         self.session.settings.repoList.pinnedRepositories.removeAll {
             self.normalizedFullName($0) == normalized
         }
-        self.settingsStore.save(self.session.settings)
+        self.persistSettings()
         await self.refresh()
     }
 
@@ -97,19 +97,10 @@ extension AppState {
         self.session.settings.repoList.pinnedRepositories.removeAll {
             self.normalizedFullName($0) == normalized
         }
-        self.settingsStore.save(self.session.settings)
+        self.persistSettings()
         self.session.repositories.removeAll {
             self.normalizedFullName($0.fullName) == normalized
         }
-        await self.refresh()
-    }
-
-    func unhide(_ fullName: String) async {
-        let normalized = self.normalizedFullName(fullName)
-        self.session.settings.repoList.hiddenRepositories.removeAll {
-            self.normalizedFullName($0) == normalized
-        }
-        self.settingsStore.save(self.session.settings)
         await self.refresh()
     }
 
@@ -138,7 +129,7 @@ extension AppState {
             break
         }
 
-        self.settingsStore.save(self.session.settings)
+        self.persistSettings()
         await self.refresh()
     }
 

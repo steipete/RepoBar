@@ -1,6 +1,5 @@
 import Commander
 @testable import repobarcli
-import RepoBarCore
 import Testing
 
 struct CLIArgumentNormalizerTests {

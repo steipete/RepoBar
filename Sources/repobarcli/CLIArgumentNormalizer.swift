@@ -1,5 +1,4 @@
 import Foundation
-import RepoBarCore
 
 enum CLIArgumentNormalizer {
     static func normalize(_ args: [String]) -> [String] {
