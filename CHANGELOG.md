@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.12.0 - 2026-12-21
+
+**Highlights:** RepoBar remembers your menu filter across launches. Run `repobar settings set menu-filter pinned` to start with just your pinned repositories.
+
 - Remember the main menu’s All, Pinned, Local, or Work filter across launches. Set it with `repobar settings set menu-filter`. Signing out shows Local and keeps your saved choice. Thanks @officialasishkumar. (#170, #108)
 
 ## 0.11.1 - 2026-12-21
