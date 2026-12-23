@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 0.13.1 - 2026-12-23
+
+**Highlights:** Issue and pull request numbers now match GitHub in every locale, like `#10842`.
+
 - Show issue and pull request numbers of 1,000 and above without a thousands separator.
 
 ## 0.13.0 - 2026-12-22
