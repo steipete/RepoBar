@@ -37,6 +37,18 @@ struct RecentItemAvatar: View {
     let symbol: String
 
     var body: some View {
+        #if DEBUG
+            if let url, url.scheme == "repobar-avatar" {
+                MenuScreenshot.avatar(url.lastPathComponent)
+            } else {
+                self.image
+            }
+        #else
+            self.image
+        #endif
+    }
+
+    @ViewBuilder private var image: some View {
         if let url {
             KFImage(url)
                 .placeholder { self.avatarPlaceholder }

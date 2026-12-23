@@ -930,6 +930,7 @@
       .shot img {
         display: block;
         width: 100%;
+        height: auto;
         border-radius: 12px;
       }
 
@@ -1403,7 +1404,7 @@
       <div class="spacer"></div>
       <div class="ticker" aria-hidden="true">
         <span class="led"></span>
-        <span id="ticker-text">12 repos · all checks green</span>
+        <span id="ticker-text">6 repositories tracked</span>
       </div>
       <a class="gh" href="https://github.com/steipete/RepoBar" rel="noreferrer" aria-label="RepoBar on GitHub">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -1455,29 +1456,29 @@
         </div>
 
         <aside class="mock-wrap" aria-label="Illustration of the RepoBar menu">
-          <div class="from-bar" aria-hidden="true">Live from the menu bar</div>
+          <div class="from-bar" aria-hidden="true">Menu bar preview</div>
           <div class="mock" aria-hidden="true">
             <div class="mock-contrib">
               <div class="label"><span>Contributions · last 12 months</span><span>›</span></div>
               <div class="mini-heatmap" id="mini-heatmap"></div>
             </div>
             <div class="mock-filters">
-              <span class="on">All</span><span>Pinned</span><span>Work</span>
+              <span class="on">All</span><span>Pinned</span><span>Local</span><span>Work</span>
             </div>
             <div class="mock-repo selected">
               <div class="row1"><span class="ci-dot"></span>steipete/RepoBar<span class="when">13 min ago</span></div>
-              <div class="stats"><span>Issues 1</span><span>PRs 4</span><span>★ 190</span><span>⑂ 9</span></div>
-              <div class="branch"><b>✓ main</b> · up to date</div>
+              <div class="stats"><span>Issues 1</span><span>PRs 0</span><span>★ 2.2K</span><span>⑂ 139</span></div>
+              <div class="branch"><b>↑ menu-filters</b> · 2 ahead</div>
             </div>
             <div class="mock-repo">
               <div class="row1"><span class="ci-dot running" id="mock-ci"></span>openclaw/openclaw<span class="when">24 min ago</span></div>
-              <div class="stats"><span>Issues 12</span><span>PRs 4</span><span>★ 412</span><span>⑂ 38</span></div>
+              <div class="stats"><span>Issues 6.3K</span><span>PRs 3.6K</span><span>★ 397K</span><span>⑂ 83K</span></div>
               <div class="branch"><b id="mock-ci-branch">● main</b> · <span id="mock-ci-label">CI running…</span></div>
             </div>
             <div class="mock-repo">
               <div class="row1"><span class="ci-dot"></span>steipete/summarize<span class="when">2 hrs ago</span></div>
-              <div class="stats"><span>Issues 4</span><span>PRs 0</span><span>★ 475</span><span>⑂ 26</span></div>
-              <div class="branch"><b>✓ main</b> · v0.8.2 released</div>
+              <div class="stats"><span>Issues 1</span><span>PRs 2</span><span>★ 6.9K</span><span>⑂ 474</span></div>
+              <div class="branch"><b>✓ main</b> · v0.30.0 released</div>
             </div>
             <div class="mock-foot">
               <span>Preferences… <kbd>⌘,</kbd></span>
@@ -1592,10 +1593,12 @@
           Git state — all rendered natively, all one click deep.
         </p>
         <div class="shot">
-          <span class="tag">Actual screenshot</span>
+          <span class="tag">Screenshot · demo data</span>
           <img
             src="assets/repobar.png"
-            alt="RepoBar menus on macOS showing repository cards with issues, PRs, CI runs, releases, commits, and a contribution heatmap"
+            alt="RepoBar showing six public repositories, OpenClaw’s modified files and commits, and five sample issues with labels"
+            width="1600"
+            height="1048"
             loading="lazy"
             decoding="async"
           />
@@ -1697,7 +1700,7 @@
             <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
             <span class="title">~ — repobar</span>
           </div>
-          <pre class="term-body"><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> repos <span class="flag">--owner</span> <span class="arg">openclaw</span> <span class="flag">--sort</span> <span class="arg">prs</span> <span class="flag">--plain</span></span><span class="out">openclaw/openclaw    issues 12   prs  4   ★ 412   pushed 24m ago</span><span class="out">openclaw/gitcrawl    issues  3   prs  1   ★  68   pushed  3h ago</span><span class="row"></span><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> rate-limits <span class="flag">--plain</span></span><span class="out"><span class="ok">core   </span> 4983 / 5000   resets in 53m</span><span class="out"><span class="ok">graphql</span>  984 / 5000   resets in 47m</span><span class="out"><span class="warn">search </span>   24 /   30   resets in  1m</span><span class="row"></span><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> archives add <span class="arg">openclaw</span> <span class="flag">--repo</span> <span class="arg">~/Backups/github-openclaw</span></span><span class="out"><span class="ok">added</span> source 'openclaw' (format: discrawlSnapshot)</span><span class="row"></span><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> archives update <span class="arg">openclaw</span> <span class="flag">--json</span></span><span class="out">{"source":"openclaw","manifestVersion":1,"importedTables":7,"totalRows":48211}</span></pre>
+          <pre class="term-body"><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> repos <span class="flag">--owner</span> <span class="arg">openclaw</span> <span class="flag">--sort</span> <span class="arg">prs</span> <span class="flag">--plain</span></span><span class="out">ACTIVITY     ISSUES    PR    STAR  REPO</span><span class="out">24 min. ago    6347  3586  396637  openclaw/openclaw</span><span class="out">3 hr. ago         3     3    5659  openclaw/Peekaboo</span><span class="row"></span><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> rate-limits <span class="flag">--plain</span></span><span class="out"><span class="ok">core   </span> 4983 / 5000   resets in 53m</span><span class="out"><span class="ok">graphql</span>  984 / 5000   resets in 47m</span><span class="out"><span class="warn">search </span>   24 /   30   resets in  1m</span><span class="row"></span><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> archives add <span class="arg">openclaw</span> <span class="flag">--repo</span> <span class="arg">~/Backups/github-openclaw</span></span><span class="out"><span class="ok">added</span> source 'openclaw' (format: discrawlSnapshot)</span><span class="row"></span><span class="row"><span class="prompt">$</span> <span class="cmd">repobar</span> archives update <span class="arg">openclaw</span> <span class="flag">--json</span></span><span class="out">{"source":"openclaw","manifestVersion":1,"importedTables":7,"totalRows":48211}</span></pre>
         </div>
       </section>
 
@@ -1863,11 +1866,11 @@
         /* Menu bar status ticker */
         var tickerText = document.getElementById("ticker-text");
         var tickerMessages = [
-          "12 repos · all checks green",
-          "2 PRs waiting on review",
-          "main · up to date everywhere",
-          "core 4983/5000 · plenty left",
-          "release shipped · notes inline",
+          "6 repositories tracked",
+          "summarize · 2 open PRs",
+          "RepoBar · 2 commits ahead",
+          "Peekaboo · CI failed",
+          "summarize · v0.30.0 released",
         ];
         if (tickerText && !reduceMotion) {
           var t = 0;

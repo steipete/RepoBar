@@ -14,6 +14,10 @@ dSYM ZIP through GitHub Releases. Sparkle consumes `appcast.xml` on `main`;
 The SwiftPM library and iOS target are source consumers, not additional release
 binaries. No npm token or trusted publisher is required.
 
+## Refresh the menu screenshot
+
+Run `Scripts/screenshot.sh` on macOS with the [development tools](../README.md#development), ImageMagick and pngquant (`brew install imagemagick pngquant`), and the managed Developer ID setup described below. The script signs a separate debug app and renders RepoBar’s menus offscreen with the public counts, tags and synthetic activity in [ScreenshotData.swift](../Sources/RepoBar/App/ScreenshotData.swift). The demo skips login, network requests, Keychain access and project scans. The script replaces `docs/assets/repobar.png` and leaves the light variant and both full 2× captures in `.build/`. When refreshing the counts or layout, check the examples and image dimensions in the README and `docs/index.html`.
+
 ## Prepare and publish
 
 1. Update `MARKETING_VERSION` and increment `BUILD_NUMBER` in `version.env`.

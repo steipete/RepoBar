@@ -8,7 +8,7 @@
 
 RepoBar is a native macOS menu bar app for maintainers who track many GitHub repositories. It keeps issue and pull request counts, CI, releases, activity, rate limits, and local checkout state in one menu.
 
-![RepoBar showing repository status, local Git state, and an issues submenu](docs/assets/repobar.png)
+<img src="docs/assets/repobar.png" alt="RepoBar showing six public repositories, OpenClaw’s modified files and commits, and five sample issues with labels" width="800" height="524">
 
 ## Install
 
@@ -72,6 +72,16 @@ repobar --version
 repobar repos --sort prs --plain
 repobar rate-limits --plain
 repobar cache status --json
+```
+
+Here are the first four rows of `repobar repos --sort prs --plain` using the screenshot’s public repository counts and sample activity times.
+
+```text
+ACTIVITY     ISSUES    PR    STAR  REPO
+24 min. ago    6347  3586  396637  openclaw/openclaw
+3 hr. ago         3     3    5659  openclaw/Peekaboo
+5 hr. ago         4     3    3016  openclaw/wacli
+2 hr. ago         1     2    6916  steipete/summarize
 ```
 
 The [CLI reference](docs/cli.md) covers authentication, repositories, local Git actions, caches, archives, settings, and output formats.
