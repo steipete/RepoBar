@@ -17,7 +17,7 @@ struct PullRequestMenuItemView: View {
                     .lineLimit(2)
 
                 HStack(spacing: 6) {
-                    Text("#\(self.summary.number)")
+                    Text(verbatim: "#\(self.summary.number)")
                         .font(.caption)
                         .monospacedDigit()
                         .foregroundStyle(MenuHighlightStyle.secondary(self.isHighlighted))

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Show issue and pull request numbers of 1,000 and above without a thousands separator.
+
 ## 0.13.0 - 2026-12-22
 
 **Highlights:** `accounts remove` and `accounts use` now require an account. Previously, `accounts remove` could remove the active account if you omitted the name or left it blank. Run `repobar --version` to check the installed version without signing in.
