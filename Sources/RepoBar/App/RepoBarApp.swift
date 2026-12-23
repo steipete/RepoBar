@@ -4,7 +4,35 @@ import RepoBarCore
 import SwiftUI
 import UserNotifications
 
-@main
+#if DEBUG
+    @main
+    enum DebugLaunch {
+        @MainActor
+        static func main() throws {
+            switch self.destination(bundleID: Bundle.main.bundleIdentifier, arguments: Array(CommandLine.arguments.dropFirst())) {
+            case .app:
+                RepoBarApp.main()
+            case .screenshot:
+                try MenuScreenshot.capture()
+            case .invalid:
+                exit(EX_USAGE)
+            }
+        }
+
+        enum Destination { case app, screenshot, invalid }
+
+        static func destination(bundleID: String?, arguments: [String]) -> Destination {
+            if bundleID == "com.steipete.repobar.screenshot" {
+                return arguments == ["--screenshot"] ? .screenshot : .invalid
+            }
+            return arguments.contains("--screenshot") ? .invalid : .app
+        }
+    }
+#endif
+
+#if !DEBUG
+    @main
+#endif
 struct RepoBarApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self)
     var appDelegate

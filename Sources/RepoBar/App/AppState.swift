@@ -91,6 +91,22 @@ final class AppState {
         }
     }
 
+    #if DEBUG
+        /// Skip normal startup entirely, including token migration, logging and cache hydration.
+        init(screenshotDefaults: UserDefaults) {
+            let tokens = TokenStore(storage: .file(URL(filePath: "/dev/null/RepoBar")))
+            let client = GitHubClient(offlineWith: tokens)
+            self.legacyGitHub = client
+            self.github = client
+            self.settingsStore = SettingsStore(defaults: screenshotDefaults)
+            self.auth = OAuthCoordinator(tokenStore: tokens)
+            self.patAuth = PATAuthenticator(tokenStore: tokens)
+            self.aiSummaryKeyStore = OpenAIAPIKeyStore(tokenStore: tokens, environmentValue: { _ in nil })
+            self.accountManager = AccountManager(tokenStore: tokens)
+            self.session.settings.localProjects.rootPath = nil
+        }
+    #endif
+
     func start() {
         guard self.isStarted == false else { return }
 

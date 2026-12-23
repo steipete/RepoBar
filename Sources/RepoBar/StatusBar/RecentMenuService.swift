@@ -201,6 +201,12 @@ final class RecentMenuService {
         return Dictionary(uniqueKeysWithValues: descriptors.map { ($0.kind, $0) })
     }
 
+    #if DEBUG
+        func seedScreenshotCommits(_ commits: [RepoCommitSummary], fullName: String) {
+            self.recentCommitsCache.store(RepoCommitList(items: commits, totalCount: commits.count), for: self.cacheKey(fullName: fullName), fetchedAt: Date())
+        }
+    #endif
+
     func cachedRecentCommitCount(fullName: String) -> Int? {
         let key = self.cacheKey(fullName: fullName)
         return self.recentCommitsCache.stale(for: key).map { $0.totalCount ?? $0.items.count }

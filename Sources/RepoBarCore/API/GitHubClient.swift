@@ -6,7 +6,7 @@ public actor GitHubClient {
     private static let activityFetchConcurrencyLimit = 6
 
     public var apiHost: URL = .init(string: "https://api.github.com")!
-    private let tokenStore = TokenStore.shared
+    private let tokenStore: TokenStore
     private var tokenProvider: (@Sendable () async throws -> OAuthTokens?)?
     private let graphQL: GraphQLClient
     private let diag = DiagnosticsLogger.shared
@@ -39,11 +39,23 @@ public actor GitHubClient {
             SettingsStore().load().githubArchives
         }
     ) {
+        self.tokenStore = .shared
         self.responseDiskCache = HTTPResponseDiskCache.scoped(accountID: accountID)
         self.requestRunner = GitHubRequestRunner(etagCache: ETagCache.persistent(accountID: accountID))
         self.graphQL = GraphQLClient(responseCache: GraphQLResponseDiskCache.scoped(accountID: accountID))
         self.archiveSettingsProvider = archiveSettingsProvider
     }
+
+    #if DEBUG
+        package init(offlineWith tokenStore: TokenStore) {
+            let offline = HTTPDataLoader { _ in throw URLError(.notConnectedToInternet) }
+            self.tokenStore = tokenStore
+            self.responseDiskCache = nil
+            self.requestRunner = GitHubRequestRunner(etagCache: ETagCache(), dataLoader: offline)
+            self.graphQL = GraphQLClient(responseCache: nil, dataLoader: offline)
+            self.archiveSettingsProvider = { GitHubArchiveSettings() }
+        }
+    #endif
 
     // MARK: - Config
 
