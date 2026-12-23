@@ -1,9 +1,46 @@
 import Foundation
 @testable import repobarcli
-import RepoBarCore
+@testable import RepoBarCore
 import Testing
 
 struct CLIOutputTests {
+    @Test(arguments: [false, true])
+    func `author columns use single line text`(useColor: Bool) throws {
+        let name = "A\u{7}B\u{9B}C"
+        let branch = LocalGitBranchDetails(
+            name: "main",
+            isCurrent: true,
+            upstream: nil,
+            aheadCount: nil,
+            behindCount: nil,
+            lastCommitDate: nil,
+            lastCommitAuthor: name
+        )
+        let snapshot = LocalGitBranchSnapshot(
+            branches: [branch],
+            isDetachedHead: true,
+            detachedCommitDate: nil,
+            detachedCommitAuthor: name
+        )
+        let lines = localBranchesTableLines(snapshot, useColor: useColor)
+        #expect(lines.first?.contains("by A B C") == true)
+        #expect(lines.last?.contains("A B C") == true)
+        #expect(LocalBranchOutput(branch).lastCommitAuthor == name)
+
+        let commit = try RepoCommitSummary(
+            sha: "1234567",
+            message: "One\u{1B}Two",
+            url: #require(URL(string: "https://example.test")),
+            authoredAt: Date(),
+            authorName: name,
+            authorLogin: nil,
+            authorAvatarURL: nil
+        )
+        let row = try #require(commitsTableLines([commit], useColor: useColor, includeURL: false).last)
+        #expect(row.contains("A B C"))
+        #expect(row.contains("One Two"))
+    }
+
     @Test
     func `repo label uses name when UR ls disabled`() throws {
         let url = try #require(URL(string: "https://github.com/steipete/RepoBar"))

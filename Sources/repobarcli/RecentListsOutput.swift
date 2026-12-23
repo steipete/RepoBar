@@ -112,7 +112,7 @@ func tagsTableLines(
     let rows = tags.map { tag in
         RepoRecentRow(
             updatedLabel: "-",
-            primaryLabel: tag.name,
+            primaryLabel: tag.name.terminalText,
             secondaryLabel: shortSHA(tag.commitSHA),
             tertiaryLabel: "-",
             url: nil
@@ -138,7 +138,7 @@ func branchesTableLines(
     let rows = branches.map { branch in
         RepoRecentRow(
             updatedLabel: "-",
-            primaryLabel: branch.name,
+            primaryLabel: branch.name.terminalText,
             secondaryLabel: shortSHA(branch.commitSHA),
             tertiaryLabel: branch.isProtected ? "yes" : "-",
             url: nil
@@ -197,7 +197,7 @@ func commitsTableLines(
             updatedLabel: RelativeFormatter.string(from: commit.authoredAt, relativeTo: now),
             primaryLabel: shortSHA(commit.sha),
             secondaryLabel: truncate(commit.message.singleLine, max: 80),
-            tertiaryLabel: commit.authorLogin ?? commit.authorName ?? "-",
+            tertiaryLabel: (commit.authorLogin ?? commit.authorName)?.terminalText ?? "-",
             url: commit.url
         )
     }

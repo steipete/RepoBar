@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Keep Git author names and commit messages on one line in CLI tables. JSON retains the original values.
+
 - Pass the bundled CLI path directly to the installer so app folders with punctuation work correctly.
 
 ## 0.13.1 - 2026-12-23

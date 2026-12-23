@@ -65,7 +65,7 @@ The optional clipboard reference monitor recognizes GitHub URLs, issue and pull 
 
 ## Command-line interface
 
-RepoBar bundles a `repobar` CLI for automation and diagnostics. Install it from **Preferences → Advanced → CLI**, then use `--plain` for terminal tables or `--json` for structured output:
+RepoBar bundles a `repobar` CLI for automation and diagnostics. Install it from **Preferences → Advanced → CLI**, then use `--plain` for terminal tables or `--json` for structured output. Tables display control characters in Git labels as spaces. JSON preserves the original text.
 
 ```sh
 repobar --version

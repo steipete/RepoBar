@@ -164,11 +164,15 @@ enum Ansi {
 }
 
 extension String {
+    var terminalText: String {
+        let scalars = self.unicodeScalars.map { scalar -> Unicode.Scalar in
+            scalar.properties.generalCategory == .control || CharacterSet.newlines.contains(scalar) ? " " : scalar
+        }
+        return String(String.UnicodeScalarView(scalars))
+    }
+
     var singleLine: String {
-        let noNewlines = self.replacingOccurrences(of: "\r\n", with: "\n")
-            .components(separatedBy: .newlines)
-            .joined(separator: " ")
-        return noNewlines.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        self.terminalText.split(whereSeparator: \.isWhitespace).joined(separator: " ")
     }
 }
 

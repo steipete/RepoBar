@@ -16,13 +16,13 @@ func localBranchesTableLines(
     let lastHeader = "LAST"
     let authorHeader = "BY"
 
-    let nameValues = snapshot.branches.map(\.name)
+    let nameValues = snapshot.branches.map(\.name.terminalText)
     let currentValues = snapshot.branches.map { $0.isCurrent ? "✓" : "" }
-    let upstreamValues = snapshot.branches.map { $0.upstream ?? "-" }
+    let upstreamValues = snapshot.branches.map { $0.upstream?.terminalText ?? "-" }
     let aheadValues = snapshot.branches.map { $0.aheadCount.map(String.init) ?? "-" }
     let behindValues = snapshot.branches.map { $0.behindCount.map(String.init) ?? "-" }
     let lastValues = snapshot.branches.map { $0.lastCommitDate.map { RelativeFormatter.string(from: $0, relativeTo: now) } ?? "-" }
-    let authorValues = snapshot.branches.map { $0.lastCommitAuthor ?? "-" }
+    let authorValues = snapshot.branches.map { $0.lastCommitAuthor?.terminalText ?? "-" }
 
     let nameWidth = max(nameHeader.count, nameValues.map(\.count).max() ?? 1)
     let currentWidth = max(currentHeader.count, currentValues.map(\.count).max() ?? 1)
@@ -45,7 +45,7 @@ func localBranchesTableLines(
     var lines: [String] = []
     if snapshot.isDetachedHead {
         let when = snapshot.detachedCommitDate.map { RelativeFormatter.string(from: $0, relativeTo: now) } ?? "unknown"
-        let author = snapshot.detachedCommitAuthor ?? "-"
+        let author = snapshot.detachedCommitAuthor?.terminalText ?? "-"
         lines.append("Detached HEAD (\(when) by \(author))")
     }
 
@@ -83,10 +83,10 @@ func localWorktreesTableLines(
     let dirtyHeader = "DIRTY"
     let lastHeader = "LAST"
 
-    let pathValues = worktrees.map { PathFormatter.displayString($0.path.path) }
-    let branchValues = worktrees.map { $0.branch ?? "(detached)" }
+    let pathValues = worktrees.map { PathFormatter.displayString($0.path.path).terminalText }
+    let branchValues = worktrees.map { $0.branch?.terminalText ?? "(detached)" }
     let currentValues = worktrees.map { $0.isCurrent ? "✓" : "" }
-    let upstreamValues = worktrees.map { $0.upstream ?? "-" }
+    let upstreamValues = worktrees.map { $0.upstream?.terminalText ?? "-" }
     let aheadValues = worktrees.map { $0.aheadCount.map(String.init) ?? "-" }
     let behindValues = worktrees.map { $0.behindCount.map(String.init) ?? "-" }
     let dirtyValues = worktrees.map { $0.dirtyCounts?.summary.isEmpty == false ? $0.dirtyCounts?.summary ?? "-" : "-" }
