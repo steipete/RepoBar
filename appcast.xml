@@ -3,6 +3,21 @@
     <channel>
         <title>RepoBar</title>
         <item>
+            <title>0.13.1</title>
+            <pubDate>Wed, 23 Dec 2026 14:24:48 +0000</pubDate>
+            <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
+            <sparkle:version>44</sparkle:version>
+            <sparkle:shortVersionString>0.13.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;body&gt;&lt;pre&gt;## 0.13.1 - 2026-12-23
+
+**Highlights:** Issue and pull request numbers now match GitHub in every locale, like `#10842`.
+
+- Show issue and pull request numbers of 1,000 and above without a thousands separator.
+&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <enclosure url="https://github.com/steipete/RepoBar/releases/download/v0.13.1/RepoBar-0.13.1.zip" length="26444825" type="application/octet-stream" sparkle:edSignature="yoq8z8aWFz6dtBJ+EMAfWgZyc2xouTlEFctDqG4k8VJXnaHmd+DWFEfAeC+LYtAXauafJCbDF+O0vGufAekcBg==" />
+        </item>
+        <item>
             <title>0.13.0</title>
             <pubDate>Tue, 22 Dec 2026 21:54:22 +0000</pubDate>
             <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
