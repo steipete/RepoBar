@@ -307,10 +307,10 @@ struct AdvancedSettingsView: View {
     // MARK: - CLI installer
 
     private func currentCLIStatus() -> String? {
-        let installed = Self.cliTargets.filter { FileManager.default.fileExists(atPath: $0) }
+        let installed = CLIInstaller.targets.filter { FileManager.default.fileExists(atPath: $0) }
         guard installed.isEmpty == false else { return "Not installed yet." }
 
-        if installed.count == Self.cliTargets.count {
+        if installed.count == CLIInstaller.targets.count {
             return "Installed in /usr/local/bin and /opt/homebrew/bin."
         }
         return "Installed in \(installed.joined(separator: ", "))."
@@ -332,32 +332,8 @@ struct AdvancedSettingsView: View {
             return
         }
 
-        let installScript = """
-        #!/usr/bin/env bash
-        set -euo pipefail
-        HELPER="\(helperURL.path)"
-        TARGETS=("/usr/local/bin/repobar" "/opt/homebrew/bin/repobar")
-
-        for t in "${TARGETS[@]}"; do
-          mkdir -p "$(dirname "$t")"
-          ln -sf "$HELPER" "$t"
-          echo "Linked $t -> $HELPER"
-        done
-        """
-
         do {
-            let scriptURL = FileManager.default.temporaryDirectory
-                .appendingPathComponent("install_repobar_cli.sh")
-            defer { try? FileManager.default.removeItem(at: scriptURL) }
-            try installScript.write(to: scriptURL, atomically: true, encoding: .utf8)
-            try FileManager.default.setAttributes([.posixPermissions: 0o755], ofItemAtPath: scriptURL.path)
-
-            let escapedPath = scriptURL.path.replacingOccurrences(of: "\"", with: "\\\"")
-            let appleScript = "do shell script \"bash \\\"\(escapedPath)\\\"\" with administrator privileges"
-
-            let process = Process()
-            process.executableURL = URL(fileURLWithPath: "/usr/bin/osascript")
-            process.arguments = ["-e", appleScript]
+            let process = CLIInstaller.process(helperURL: helperURL)
             let stderrPipe = Pipe()
             process.standardError = stderrPipe
 
@@ -376,11 +352,6 @@ struct AdvancedSettingsView: View {
             await MainActor.run { self.cliStatus = "Failed: \(error.localizedDescription)" }
         }
     }
-
-    private static let cliTargets = [
-        "/usr/local/bin/repobar",
-        "/opt/homebrew/bin/repobar"
-    ]
 
     private var preferredTerminalBinding: Binding<String> {
         Binding(

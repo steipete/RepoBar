@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pass the bundled CLI path directly to the installer so app folders with punctuation work correctly.
+
 ## 0.13.1 - 2026-12-23
 
 **Highlights:** Issue and pull request numbers now match GitHub in every locale, like `#10842`.
