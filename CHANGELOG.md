@@ -2,9 +2,13 @@
 
 ## Unreleased
 
-- Update Sparkle to 2.11.1 for safer delta updates and signature decoding.
-- Keep Git author names and commit messages on one line in CLI tables. JSON retains the original values.
+## 0.13.2 - 2026-12-24
+
+**Highlights:** Installing the command-line tool from RepoBar now works when the app’s folder name contains punctuation. Git author names and commit messages stay on one line in CLI tables. Updates use Sparkle 2.11.1.
+
 - Pass the bundled CLI path directly to the installer so app folders with punctuation work correctly.
+- Keep Git author names and commit messages on one line in CLI tables. JSON retains the original values.
+- Update Sparkle to 2.11.1 for safer delta updates and signature decoding.
 
 ## 0.13.1 - 2026-12-23
 
