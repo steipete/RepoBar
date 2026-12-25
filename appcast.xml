@@ -3,6 +3,23 @@
     <channel>
         <title>RepoBar</title>
         <item>
+            <title>0.13.2</title>
+            <pubDate>Fri, 25 Dec 2026 05:05:48 +0000</pubDate>
+            <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
+            <sparkle:version>45</sparkle:version>
+            <sparkle:shortVersionString>0.13.2</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>15.0</sparkle:minimumSystemVersion>
+            <description>&lt;html&gt;&lt;body&gt;&lt;pre&gt;## 0.13.2 - 2026-12-24
+
+**Highlights:** Installing the command-line tool from RepoBar now works when the app’s folder name contains punctuation. Git author names and commit messages stay on one line in CLI tables. Updates use Sparkle 2.11.1.
+
+- Pass the bundled CLI path directly to the installer so app folders with punctuation work correctly.
+- Keep Git author names and commit messages on one line in CLI tables. JSON retains the original values.
+- Update Sparkle to 2.11.1 for safer delta updates and signature decoding.
+&lt;/pre&gt;&lt;/body&gt;&lt;/html&gt;</description>
+            <enclosure url="https://github.com/steipete/RepoBar/releases/download/v0.13.2/RepoBar-0.13.2.zip" length="26444491" type="application/octet-stream" sparkle:edSignature="FSNA+GzBePHmDshiOLnGL1li1j/WpHctxoC0+b3urZshWe6CprD0aW5iFvIGGYU39knchRtTMI0CQ+PH6EI9Aw==" />
+        </item>
+        <item>
             <title>0.13.1</title>
             <pubDate>Wed, 23 Dec 2026 14:24:48 +0000</pubDate>
             <link>https://raw.githubusercontent.com/steipete/RepoBar/main/appcast.xml</link>
