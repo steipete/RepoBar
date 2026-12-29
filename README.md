@@ -41,6 +41,8 @@ Each repository opens a submenu with recent GitHub activity and, when a local ch
 
 **Preferences → Repositories** searches the repositories available to the active account. Search covers names, descriptions, languages, and topics; visibility rules remain visible when an account temporarily loses access, which makes permission problems easier to diagnose.
 
+**Add Rule** matches one exact repository name (for example, `apache/camel`). Wildcards such as `apache/*` and regular expressions are not supported. To hide multiple existing repositories, search the repository table, select the matching rows, and choose **Hide** from the context menu. This hides the selected repositories only; it does not automatically hide future repositories from that owner. For a curated menu, pin the repositories you want and select **Pinned**, which is remembered across launches.
+
 ## Authentication and private repositories
 
 RepoBar supports GitHub.com and GitHub Enterprise. GitHub.com login uses a GitHub App user token, so access is limited by both the signed-in user and the repositories where the [RepoBar GitHub App](https://github.com/apps/repobar/installations/new) is installed.
